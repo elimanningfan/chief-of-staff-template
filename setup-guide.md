@@ -14,11 +14,11 @@ Your Chief of Staff is a small app that keeps track of everything you have to ha
 3. Claude asks you five short questions. Answer in your own words. Short answers are fine.
 4. Claude then builds the app. This takes a few minutes. When it finishes, the app opens beside the chat.
 
-If Claude says it cannot fetch a file, click the **+** in the message box, turn on **Web search**, and ask it to try again.
+If Claude says it cannot download a file, do what it tells you to switch on, then say "please try again". If it does not say, click the **+** in the message box and turn on **Web search**.
 
 ## 2. Check that saving works
 
-Look at the top right of the app. It should say **Saved** with a green dot. If it says anything else, tell Claude in the chat: "The app says it cannot save. Please publish it again with private saving switched on."
+Look at the top right of the app. It should say **Saved** with a green dot. "Connecting…" or "Saving…" for a few seconds is normal. "Can't reach your saved items" means your internet is down. If it says "Cannot save here", tell Claude in the chat: "The app says it cannot save. Please publish it again with private saving switched on."
 
 ## 3. Turn it into a desktop app
 
@@ -48,7 +48,8 @@ The app can only read your email. It cannot send, delete or change anything.
 
 ## Keeping your list safe
 
-- Your items are saved in your own Claude account. They are still there after you quit, restart or update the app.
+- Your items are saved in your own Claude account. They are still there after you quit or restart, and after you change the app the way this guide describes.
+- Your list lives with the app's artifact in Claude. Do not delete that artifact. Deleting it erases your list.
 - For a spare copy, go to **Manual**, press **Copy backup**, and paste it into a note or an email to yourself.
 
 ## Changing the app
@@ -65,5 +66,5 @@ After any change, Claude may ask you again to allow things like reading Gmail. T
 
 ## Good to know
 
-- Asking questions on the **Ask** screen and "Suggest piles with Claude" use a little of your Claude plan each time.
+- Asking questions on the **Ask** screen and "Suggest piles with Claude" use a little of your Claude plan each time. The first time, Claude asks whether the app may do this. Choose **Allow**.
 - The app does nothing while it is closed. It checks email only when you press the button.

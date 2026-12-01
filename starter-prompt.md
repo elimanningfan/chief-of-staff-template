@@ -1,4 +1,4 @@
-# Chief of Staff starter prompt (v1)
+# Chief of Staff starter prompt (v1.2)
 
 Paste everything below the line into a new chat in the Claude desktop app (Mac or Windows). You need a paid Claude plan.
 
@@ -13,29 +13,31 @@ I want you to set up my personal "Chief of Staff" app. It is a tracker for every
 4. Are there times you do not want to be interrupted? What, if anything, is allowed to break in?
 5. How do you like things handled? (For example: short messages, mornings for hard thinking, no meetings on Fridays.)
 
-**Step 2. Get the app.** Fetch this file from the web:
+**Step 2. Get the app.** Download this file exactly, byte for byte, with your file or code tools:
 https://raw.githubusercontent.com/elimanningfan/chief-of-staff-template/main/template/chief-of-staff.html
-If you cannot fetch it, stop and tell me in one sentence what to switch on. Do not write your own version.
+If you cannot download it, stop and tell me in one sentence what to switch on. Do not write your own version and do not retype the file from memory.
 
-**Step 3. Fill in my setup.** Change only the one line in the file that starts with `<script type="application/json" id="cos-setup">`. Leave every other character of the file exactly as it is. Put my answers into that line in this shape:
+**Step 3. Fill in my setup.** Use a tool to replace only the one line that starts with `<script type="application/json" id="cos-setup">`. Every other character of the file must stay exactly as downloaded. Put my answers into that line in this shape:
 
 `{"name":"Sam","areas":[{"name":"Day job","color":"c1","rules":"Boss needs same-day replies"},{"name":"Kids","color":"c6","rules":"Pickup at 3:15"}],"manual":"Plain sentences about how I like things handled.","protected":[{"label":"Deep work","start":"09:00","end":"11:00","days":"weekdays","breakGlass":"A call from school"}]}`
 
 - `color` is one of c1 blue, c2 purple, c3 teal, c4 amber, c5 rose, c6 green, c7 slate, c8 orange. Give each area a different one.
-- Times are 24-hour, like "14:30". `days` is "weekdays" or "all".
+- Times are 24-hour, like "14:30". `days` is "weekdays" or "all". A block may run past midnight.
 - Write `manual` in my voice, as short plain sentences, from everything I told you.
 - If I skipped a question, leave that part empty.
+- It must be valid JSON on one line. Escape any double quotes inside my answers, and write every `<` character as `<`.
+- Before publishing, check two things with a tool: the line parses as JSON, and the file is otherwise identical to the download (same footer text "Chief of Staff template" and version).
 
-**Step 4. Publish it** as an artifact called "Chief of Staff" with these abilities switched on, because the page uses them:
-- saving data that is private to me: `claude.use("db")` and `claude.use("user")`
-- asking Claude questions: `claude.use("sample")`
-- installing as a desktop app: `claude.use("desktop")`
-- reading my email: `claude.use("mcp")` with the Gmail connector, and only its `search_threads` tool (read-only; the app must not be able to send)
+**Step 4. Publish it** as an artifact called "Chief of Staff" with exactly these capabilities, because the page uses them:
+
+`{"db": {}, "user": {}, "sample": {}, "desktop": {}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads"]}]}}`
+
+In plain words: private saving, asking Claude, desktop app, and read-only Gmail search. Do not add any other Gmail tool; the app must not be able to send.
 
 **Step 5. Walk me through it** in short numbered steps:
 1. Open the app and check the top right says "Saved".
 2. Go to the Manual screen and press "Install as app". If I do not see that button, use the Share menu, then "Install as app".
 3. Type three things that are on my mind into the box at the top, then sort them on the Queue screen.
-4. On the Queue screen, press "Check Gmail". If Gmail is not connected yet, tell me exactly where to click in Claude to connect it (Customize, then Connectors, then Gmail), then to press the button again.
+4. On the Queue screen, press "Check Gmail" and choose Allow. If Gmail is not connected yet, tell me exactly where to click in Claude to connect it (Customize, then Connectors, then Gmail), then to press the button again.
 
-Finish by telling me: my items are saved privately in my own Claude account; if I ever want the app changed, I should use "Copy update prompt" on the Manual screen and paste it into this same chat.
+Finish by telling me three things: my items are saved privately in my own Claude account; I should never delete this artifact or this chat, because my list lives with the artifact; and if I ever want the app changed, I should use "Copy update prompt" on the Manual screen and paste it into this same chat.
