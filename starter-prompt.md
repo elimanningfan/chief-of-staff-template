@@ -27,7 +27,7 @@ If you cannot download it, stop and tell me in one sentence what to switch on. D
 - Write `manual` in my voice, as short plain sentences, from everything I told you. End it with one sentence that starts "My work lives in" and lists the tools from question 6.
 - Do not change the line that starts `<script type="application/json" id="cos-sources">` in this step.
 - If I skipped a question, leave that part empty.
-- It must be valid JSON on one line. Escape any double quotes inside my answers, and write every `<` character as `<`.
+- It must be valid JSON on one line. Escape any double quotes inside my answers, and write every `<` character as `\u003c`.
 - Before publishing, check two things with a tool: the line parses as JSON, and the file is otherwise identical to the download (same footer text "Chief of Staff template" and version).
 
 **Step 4. Publish it** as an artifact called "Chief of Staff" with exactly these capabilities, because the page uses them:
