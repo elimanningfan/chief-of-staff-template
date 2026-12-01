@@ -1,0 +1,242 @@
+<title>Chief of Staff Test</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications"]}</script>
+<style>
+/* Layout: one narrow working column. Checks strip on top, add bar, then four piles in a grid that stacks on phones. */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --fg: #18202b; --muted: #5b6676; --line: #d9dfe7;
+  --accent: #2446a6; --accent-fg: #ffffff;
+  --ok: #1f7a4d; --warn: #9a5b00; --bad: #a3282e;
+  --decide: #7a3fb0; --do: #2446a6; --delegate: #0f7a7a; --waiting: #9a5b00;
+  --display: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11151b; --surface: #1a2029; --fg: #e8ecf2; --muted: #9aa5b5; --line: #2c3542;
+  --accent: #8fa8f5; --accent-fg: #0f1420;
+  --ok: #5fcf95; --warn: #e6b05a; --bad: #f08a8f;
+  --decide: #c29bea; --do: #8fa8f5; --delegate: #5fcfcf; --waiting: #e6b05a;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11151b; --surface: #1a2029; --fg: #e8ecf2; --muted: #9aa5b5; --line: #2c3542;
+  --accent: #8fa8f5; --accent-fg: #0f1420;
+  --ok: #5fcf95; --warn: #e6b05a; --bad: #f08a8f;
+  --decide: #c29bea; --do: #8fa8f5; --delegate: #5fcfcf; --waiting: #e6b05a;
+  color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 22px; }
+h1 { font-family: var(--display); font-size: 26px; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 15px; font-weight: 600; margin: 0; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 62ch; }
+.checks { list-style: none; margin: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; display: flex; flex-direction: column; gap: 10px; }
+.checks li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; transform: translateY(-1px); }
+.dot[data-state="ok"] { background: var(--ok); } .dot[data-state="warn"] { background: var(--warn); } .dot[data-state="bad"] { background: var(--bad); }
+.checks .label { font-weight: 500; } .checks .detail { color: var(--muted); min-width: 0; }
+form { display: flex; gap: 8px; flex-wrap: wrap; }
+input[type="text"], select, button { font: inherit; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; background: var(--surface); }
+input[type="text"] { flex: 1 1 220px; min-width: 0; }
+button { cursor: pointer; font-weight: 500; }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.small { padding: 4px 10px; font-size: 13px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.piles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.pile { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.pile h2 { display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 2px solid var(--pile); }
+.pile h2 span { color: var(--muted); font-variant-numeric: tabular-nums; font-family: var(--body); font-weight: 500; }
+.pile ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pile li { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.pile li span { min-width: 0; overflow-wrap: anywhere; }
+.empty { color: var(--muted); font-size: 13px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.note { color: var(--muted); font-size: 13px; }
+footer { color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Chief of Staff Test</h1>
+    <p class="lede">A small test app. Add something to a pile, close the app, and open it again. If your item is still there, saving works.</p>
+  </header>
+
+  <ul class="checks" aria-label="What is working">
+    <li><span class="dot" id="dot-save"></span><span class="label">Saving</span><span class="detail" id="txt-save">Checking…</span></li>
+    <li><span class="dot" id="dot-app"></span><span class="label">Desktop app</span><span class="detail" id="txt-app">Checking…</span>
+      <button class="small primary" id="btn-install" hidden>Install as app</button></li>
+    <li><span class="dot" id="dot-note"></span><span class="label">Notifications</span><span class="detail" id="txt-note">Only available in the installed app.</span>
+      <button class="small" id="btn-note" hidden>Send a test notification</button></li>
+  </ul>
+
+  <form id="add-form">
+    <input type="text" id="add-text" placeholder="Something you need to handle" maxlength="200" aria-label="New item" autocomplete="off">
+    <select id="add-pile" aria-label="Pile">
+      <option value="decide">Decide</option><option value="do" selected>Do</option>
+      <option value="delegate">Delegate</option><option value="waiting">Waiting</option>
+    </select>
+    <button class="primary" id="add-btn" type="submit">Add</button>
+  </form>
+  <p class="note" id="add-msg" hidden></p>
+
+  <section class="piles" id="piles" aria-label="Your piles"></section>
+
+  <div class="row">
+    <button id="btn-copy">Copy a backup of my items</button>
+    <span class="note" id="copy-msg"></span>
+  </div>
+
+  <footer>Template check: heron-42 · test version 0.1</footer>
+</div>
+
+<script type="module">
+const PILES = [["decide", "Decide"], ["do", "Do"], ["delegate", "Delegate"], ["waiting", "Waiting"]];
+const $ = (id) => document.getElementById(id);
+const setCheck = (key, state, text) => { $("dot-" + key).dataset.state = state; $("txt-" + key).textContent = text; };
+let items = [];      // [{id, text, pile, createdAt}]
+let itemsRef = null; // collection reference, once storage is ready
+
+function render() {
+  const root = $("piles");
+  root.textContent = "";
+  for (const [key, name] of PILES) {
+    const mine = items.filter((i) => i.pile === key);
+    const sec = document.createElement("div");
+    sec.className = "pile";
+    sec.style.setProperty("--pile", `var(--${key})`);
+    const h = document.createElement("h2");
+    h.append(name);
+    const count = document.createElement("span");
+    count.textContent = String(mine.length);
+    h.append(count);
+    sec.append(h);
+    if (!mine.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "Nothing here yet.";
+      sec.append(p);
+    } else {
+      const ul = document.createElement("ul");
+      for (const it of mine) {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = it.text;
+        const done = document.createElement("button");
+        done.className = "small";
+        done.textContent = "Done";
+        done.setAttribute("aria-label", "Mark done: " + it.text);
+        done.onclick = async () => {
+          done.disabled = true;
+          try { await itemsRef.doc(it.id).delete(); }
+          catch (e) { done.disabled = false; showAddMsg("Could not remove that item. Check your connection and try again."); }
+        };
+        li.append(span, done);
+        ul.append(li);
+      }
+      sec.append(ul);
+    }
+    root.append(sec);
+  }
+}
+
+function showAddMsg(text) { const m = $("add-msg"); m.textContent = text; m.hidden = !text; }
+
+function drawIcon() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#2446a6";
+  g.beginPath(); g.roundRect(16, 16, 224, 224, 52); g.fill();
+  g.strokeStyle = "#ffffff"; g.lineWidth = 22; g.lineCap = "round"; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(74, 132); g.lineTo(114, 172); g.lineTo(186, 92); g.stroke();
+  return c.toDataURL("image/png");
+}
+
+render();
+
+const use = (name) => (window.claude?.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null));
+const [db, user, desktop] = await Promise.all([use("db"), use("user"), use("desktop")]);
+
+// ---- Saving ----
+const uid = user ? await user.id().catch(() => null) : null;
+if (!db || !uid) {
+  setCheck("save", "bad", "This copy cannot save. Storage was not switched on when the app was published.");
+  $("add-btn").disabled = true;
+} else {
+  itemsRef = db.doc("data/users/" + uid + "/profile").collection("items");
+  setCheck("save", "warn", "Connecting to your saved items…");
+  const slow = setTimeout(() => setCheck("save", "warn", "Your saved items can't be reached yet. Check your internet connection."), 10000);
+  itemsRef.onSnapshot((snap) => {
+    items = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    render();
+    if (!snap.metadata.fromCache) {
+      clearTimeout(slow);
+      setCheck("save", "ok", items.length ? `Working. ${items.length} saved item${items.length === 1 ? "" : "s"} loaded.` : "Working. Nothing saved yet.");
+    }
+  }, (err) => {
+    clearTimeout(slow);
+    setCheck("save", "bad", "Saving stopped working (" + (err?.code || "unknown") + "). Close and reopen the app.");
+  });
+}
+
+$("add-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("add-text").value.trim();
+  if (!text || !itemsRef) return;
+  $("add-btn").disabled = true;
+  showAddMsg("");
+  try {
+    await itemsRef.add({ text, pile: $("add-pile").value, createdAt: Date.now() });
+    $("add-text").value = "";
+  } catch (err) {
+    showAddMsg(err?.code === "quota_exceeded" ? "Storage is full. Mark some items done, then try again." : "That did not save. Check your connection and try again.");
+  }
+  $("add-btn").disabled = false;
+});
+
+$("btn-copy").onclick = async () => {
+  const text = JSON.stringify({ exportedAt: new Date().toISOString(), items }, null, 2);
+  try { await navigator.clipboard.writeText(text); $("copy-msg").textContent = "Copied. Paste it somewhere safe."; }
+  catch { $("copy-msg").textContent = "Copying is blocked here. Try again in the installed app."; }
+};
+
+// ---- Desktop app ----
+if (desktop?.window) {
+  setCheck("app", "ok", "Running as its own desktop app.");
+  desktop.app?.dock?.setIcon(drawIcon()).catch(() => {});
+  if (desktop.notification) {
+    const state = await desktop.permissions.state("notifications").catch(() => "unavailable");
+    if (state === "unavailable") {
+      setCheck("note", "warn", "Notifications are switched off for this app.");
+    } else {
+      setCheck("note", state === "granted" ? "ok" : "warn", state === "granted" ? "Allowed." : "Not allowed yet. Press the button and choose Allow.");
+      $("btn-note").hidden = false;
+      $("btn-note").onclick = async () => {
+        try { await desktop.notification.show({ body: "Your Chief of Staff test app can send notifications." }); setCheck("note", "ok", "Sent. Look for it on your screen."); }
+        catch { setCheck("note", "bad", "Not sent. Notifications were not allowed."); }
+      };
+    }
+  }
+} else {
+  desktop?.app?.dock?.setIcon(drawIcon()).catch(() => {});
+  const state = desktop?.install ? await desktop.install.state().catch(() => "unavailable") : "unavailable";
+  if (state === "available") {
+    setCheck("app", "warn", "Not installed yet.");
+    const b = $("btn-install");
+    b.hidden = false;
+    b.onclick = async () => {
+      const r = await desktop.install.request().catch(() => "failed");
+      if (r === "installed") { setCheck("app", "ok", "Installing. Look for the new app icon."); b.hidden = true; }
+      else if (r !== "cancelled") setCheck("app", "bad", "Could not install from here. Use Share, then Install as app.");
+    };
+  } else if (state === "installed") {
+    setCheck("app", "ok", "Installed on this computer. Open it from your apps.");
+  } else {
+    setCheck("app", "warn", "Open this in the Claude desktop app on a Mac or Windows PC, then choose Share and Install as app.");
+  }
+}
+</script>
