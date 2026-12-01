@@ -11,7 +11,7 @@ Your Chief of Staff is a small app that keeps track of everything you have to ha
 
 1. Open the Claude desktop app and start a new chat.
 2. Copy the whole starter prompt and paste it into the chat. Press Enter.
-3. Claude asks you five short questions. Answer in your own words. Short answers are fine.
+3. Claude asks you six short questions. Answer in your own words. Short answers are fine.
 4. Claude then builds the app. This takes a few minutes. When it finishes, the app opens beside the chat.
 
 If Claude says it cannot download a file, do what it tells you to switch on, then say "please try again". If it does not say, click the **+** in the message box and turn on **Web search**.
@@ -56,6 +56,30 @@ The app can only read your email. It cannot send, delete or change anything.
 4. Tick **Also back up once a day when I open the app** if you want this to happen without pressing the button.
 
 The app can only add new backup documents. It cannot read, change or delete anything else in your Drive. To get a list back, open a backup document, copy all of its text, and paste it into **Restore from a backup** on the Manual screen.
+
+## 7. Get your brief
+
+On the **Today** screen, press **Brief me**. Claude reads across your list, your promises and your sources, then tells you what connects and what to do about it. The first time, Claude shows a box asking whether the app may run its tools. Choose **Allow**. The app's tools can only read from your sources and add backup documents to your Drive.
+
+## 8. Add the places your work lives
+
+The app gets more useful with every source it can read. A source is any tool you have connected to Claude: a calendar, Slack, a Google Sheet, HubSpot, Google Analytics, Search Console and many more.
+
+1. In the Claude app, open **Customize**, then **Connectors**, and connect the tool. You only do this once per tool.
+2. In your Chief of Staff, go to **Manual**, find **Sources**, and press **Copy add-a-source prompt**.
+3. Paste it into the Claude chat where you built the app, and type the name of the tool on the last line.
+4. Claude wires it in and tells you what the app can now see. New numbers appear in the strip at the top, and your brief starts using the new source.
+
+The app only ever reads from a source. It never sends, posts or changes anything there.
+
+## Finding your way around
+
+- **Today**: the one thing to do next, your brief, your three for the day, and who owes you what.
+- **Queue**: sort new things one at a time.
+- **Areas**: every part of your life with a count in each pile.
+- **Big picture**: the next 14 days, the people involved, what has been sitting longest, and where your load is.
+- **Ask**: plain questions about your list and your sources.
+- **Manual**: your preferences, protected time, sources, backup and how to change the app.
 
 ## Keeping your list safe
 
