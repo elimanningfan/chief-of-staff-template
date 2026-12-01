@@ -93,7 +93,7 @@ footer.gutter { color: var(--muted); font-size: 12px; padding-block: 0 28px; }
   </form>
 </div></div>
 <main class="gutter" id="view"></main>
-<footer class="gutter">Chief of Staff template 1.2 · Your items are saved privately to your own Claude account.</footer>
+<footer class="gutter">Chief of Staff template 1.3 · Your items are saved privately to your own Claude account.</footer>
 
 <script type="module">
 const PILES = [["decide", "Decide"], ["do", "Do"], ["delegate", "Delegate"], ["waiting", "Waiting"]];
@@ -103,7 +103,7 @@ const TABS = [["today", "Today"], ["queue", "Queue"], ["areas", "Areas"], ["ask"
 const UPDATE_PROMPT = `I want to change my Chief of Staff app. Please follow these rules:
 1. Edit my existing Chief of Staff artifact in place. Do not create a new artifact. My saved items belong to the existing one and would not carry over.
 2. Keep how the app saves data exactly as it is: the same paths and the same field names.
-3. Keep these switched on when you publish: private saving (db and user), asking Claude (sample), desktop app (desktop), and reading Gmail (the Gmail connector, with only the search_threads tool).
+3. Keep these switched on when you publish: private saving (db and user), asking Claude (sample), desktop app (desktop), reading Gmail (the Gmail connector, with only the search_threads tool), and Google Drive backup (the Google Drive connector, with only the create_file tool).
 4. Before you publish, tell me in plain words what will change, and remind me to press "Copy backup" on the Manual screen first.
 5. My areas, my manual and my protected time are saved inside the app, not in the file. Do not try to change them by editing the file. If that is what I am asking for, tell me which screen to change them on instead.
 
@@ -220,6 +220,7 @@ function viewToday() {
   const hm = nowHM(), wd = new Date().getDay(), weekday = wd >= 1 && wd <= 5;
   const blocks = (profile.protected || []).filter((p) => p.days === "all" || weekday).sort((a, b) => a.start.localeCompare(b.start));
   const live = blocks.find((p) => (p.start <= p.end ? p.start <= hm && hm < p.end : hm >= p.start || hm < p.end));
+  out.push(driveNudge());
   if (live) out.push(h("div", { class: "banner" }, h("strong", {}, `Protected until ${live.end}: ${live.label}. `), live.breakGlass ? "Only interrupt for: " + live.breakGlass : "Nothing should interrupt this."));
 
   const pinned = open().filter((i) => i.pinned).sort(byDue);
@@ -290,6 +291,37 @@ const MAIL_HELP = {
   consent_required: "Claude needs your approval to read Gmail. Press the button again and choose Allow.",
   blocked_by_policy: "Your organization does not allow this app to read Gmail. Everything else still works.",
 };
+const driveHelp = (code) => (MAIL_HELP[code] || "").replaceAll("Reading Gmail", "Saving to Google Drive").replaceAll("reading Gmail", "saving to Google Drive").replaceAll("read Gmail", "save to Google Drive").replaceAll("Gmail", "Google Drive") || "Google Drive could not be reached just now. Nothing was lost. Try again in a moment.";
+const backupJson = () => JSON.stringify({ app: "chief-of-staff", version: 1, exportedAt: new Date().toISOString(), profile, items, commitments: commits });
+let driveBusy = false, autoTried = false;
+// Each backup is a new dated document in the person's own Drive. The connector cannot overwrite a file, so nothing is ever replaced.
+async function driveBackup(byHand) {
+  if (!mcp || driveBusy || !profile) return;
+  driveBusy = true; if (byHand) rerender(true);
+  try {
+    const text = backupJson();
+    if (text.length > 900000) throw { code: "too_big" };
+    await mcp.callTool("Google Drive", "create_file", { title: "Chief of Staff backup " + today(), textContent: text, contentMimeType: "text/plain" });
+    driveBusy = false;
+    await saveProfile({ drive: { auto: profile.drive?.auto ?? true, last: today() } });
+    if (byHand) flash("Backed up. Look in your Google Drive for \"Chief of Staff backup " + today() + "\".");
+  } catch (e) {
+    driveBusy = false;
+    if (byHand) flash(e?.code === "too_big" ? "Your list is too large for a Drive backup. Use Copy backup instead." : driveHelp(e?.code), "bad"); else rerender();
+  }
+}
+function maybeAutoBackup() {
+  if (autoTried || !online || !mcp || !profile?.drive?.auto || profile.drive.last === today() || !(items.length || commits.length)) return;
+  autoTried = true; driveBackup(false);
+}
+function driveNudge() {
+  if (!mcp || !profile) return null;
+  const last = profile.drive?.last, age = last ? Math.round((new Date(today() + "T12:00") - new Date(last + "T12:00")) / 86400000) : null;
+  if (last ? age < 7 : open().length < 5) return null;
+  return h("div", { class: "banner" }, h("div", { class: "line" },
+    h("span", { class: "text" }, last ? `Your last Google Drive backup was ${age} days ago.` : `You now have ${open().length} things in here. Keep a spare copy in your own Google Drive.`),
+    h("button", { class: "sm", disabled: driveBusy, onclick: () => driveBackup(true) }, driveBusy ? "Backing up…" : "Back up to Google Drive")));
+}
 function mailSection() {
   if (!mcp) return h("section", {}, h("h2", {}, "From your email"), h("p", { class: "muted small" }, "Reading email is not switched on for this copy of the app. Everything else works. To add it, use the update prompt on the Manual screen and ask Claude to switch on reading Gmail."));
   const have = new Set([...items.map((i) => i.threadId).filter(Boolean), ...addedThreads]);
@@ -393,10 +425,16 @@ function viewManual() {
   out.push(h("section", {}, h("h2", {}, "Backup"),
     h("p", { class: "muted small" }, "Copy a backup before you ask Claude to change this app, and any time you want a spare copy. Paste it into a note or email to yourself."),
     h("div", { class: "row" }, h("button", { onclick: (e) => {
-      backupText = JSON.stringify({ app: "chief-of-staff", version: 1, exportedAt: new Date().toISOString(), profile, items, commitments: commits });
+      backupText = backupJson();
       copy(backupText, e.target).then((ok) => flash(ok ? "Backup copied. Paste it somewhere safe, like a note or an email to yourself." : "Copying is blocked here. Click in the backup box below, select all of it and copy it yourself.", ok ? "info" : "bad"));
     } }, "Copy backup")),
     backupText ? h("textarea", { readOnly: true, value: backupText, style: "min-height: 70px", "aria-label": "Backup text", onfocus: (e) => e.target.select() }) : null,
+    h("h3", {}, "Google Drive"),
+    mcp ? [
+      h("p", { class: "muted small" }, (profile.drive?.last ? "Last backed up to Google Drive on " + niceDate(profile.drive.last) + ". " : "Not backed up to Google Drive yet. ") + "Each backup is a new document in your own Drive called \"Chief of Staff backup\" with the date. Old ones are never changed. To restore, open one, copy all of its text and paste it into the restore box below."),
+      h("div", { class: "row" }, h("button", { disabled: driveBusy, onclick: () => driveBackup(true) }, driveBusy ? "Backing up…" : "Back up to Google Drive now"),
+        h("label", { class: "small row" }, h("input", { type: "checkbox", checked: profile.drive?.auto ?? false, onchange: (e) => saveProfile({ drive: { last: profile.drive?.last || "", auto: e.target.checked } }) }), "Also back up once a day when I open the app")),
+    ] : h("p", { class: "muted small" }, "Google Drive backup is not switched on for this copy of the app. To add it, use the update prompt below and ask Claude to switch on Google Drive backup."),
     h("details", {}, h("summary", {}, "Restore from a backup"),
       h("textarea", { id: "restore-box", placeholder: "Paste your backup here", style: "min-height: 70px" }),
       h("div", { class: "row" }, h("button", { onclick: restore }, "Put back anything missing"), h("span", { class: "muted small" }, "Nothing you have now is deleted.")))));
@@ -548,7 +586,7 @@ if (!db || !uid) {
     else if (!snap.metadata.fromCache && !creating) { creating = true; profile = starterProfile(); const body = profile; queueWrite("profile", () => profRef.set(body)); }
     good(snap); rerender();
   }, dead);
-  itemsRef.onSnapshot((snap) => { items = snap.docs.map((d) => ({ ...d.data(), id: d.id })); good(snap); rerender(); }, dead);
+  itemsRef.onSnapshot((snap) => { items = snap.docs.map((d) => ({ ...d.data(), id: d.id })); good(snap); rerender(); if (!snap.metadata.fromCache) maybeAutoBackup(); }, dead);
   commitsRef.onSnapshot((snap) => { commits = snap.docs.map((d) => ({ ...d.data(), id: d.id })); good(snap); rerender(); }, dead);
 }
 

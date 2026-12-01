@@ -46,6 +46,15 @@ You need to be online and signed in to Claude for the app to open.
 
 The app can only read your email. It cannot send, delete or change anything.
 
+## 6. Back up to your Google Drive
+
+1. Go to the **Manual** screen and press **Back up to Google Drive now**.
+2. The first time, Claude asks whether this app may save to Google Drive. Choose **Allow**. If Drive is not connected, connect it the same way as Gmail: **Customize**, then **Connectors**, then **Google Drive**.
+3. Look in your Google Drive for a document called "Chief of Staff backup" with today's date.
+4. Tick **Also back up once a day when I open the app** if you want this to happen without pressing the button.
+
+The app can only add new backup documents. It cannot read, change or delete anything else in your Drive. To get a list back, open a backup document, copy all of its text, and paste it into **Restore from a backup** on the Manual screen.
+
 ## Keeping your list safe
 
 - Your items are saved in your own Claude account. They are still there after you quit or restart, and after you change the app the way this guide describes.

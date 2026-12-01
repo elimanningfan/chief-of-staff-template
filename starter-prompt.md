@@ -1,4 +1,4 @@
-# Chief of Staff starter prompt (v1.2)
+# Chief of Staff starter prompt (v1.3)
 
 Paste everything below the line into a new chat in the Claude desktop app (Mac or Windows). You need a paid Claude plan.
 
@@ -30,14 +30,15 @@ If you cannot download it, stop and tell me in one sentence what to switch on. D
 
 **Step 4. Publish it** as an artifact called "Chief of Staff" with exactly these capabilities, because the page uses them:
 
-`{"db": {}, "user": {}, "sample": {}, "desktop": {}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads"]}]}}`
+`{"db": {}, "user": {}, "sample": {}, "desktop": {}, "mcp": {"servers": [{"server": "Gmail", "tools": ["search_threads"]}, {"server": "Google Drive", "tools": ["create_file"]}]}}`
 
-In plain words: private saving, asking Claude, desktop app, and read-only Gmail search. Do not add any other Gmail tool; the app must not be able to send.
+In plain words: private saving, asking Claude, desktop app, read-only Gmail search, and creating backup files in my Google Drive. Do not add any other Gmail or Drive tool; the app must not be able to send email, or to read, change or delete my Drive files.
 
 **Step 5. Walk me through it** in short numbered steps:
 1. Open the app and check the top right says "Saved".
 2. Go to the Manual screen and press "Install as app". If I do not see that button, use the Share menu, then "Install as app".
 3. Type three things that are on my mind into the box at the top, then sort them on the Queue screen.
 4. On the Queue screen, press "Check Gmail" and choose Allow. If Gmail is not connected yet, tell me exactly where to click in Claude to connect it (Customize, then Connectors, then Gmail), then to press the button again.
+5. On the Manual screen, press "Back up to Google Drive now" and choose Allow. If Google Drive is not connected yet, tell me where to click to connect it (Customize, then Connectors, then Google Drive).
 
 Finish by telling me three things: my items are saved privately in my own Claude account; I should never delete this artifact or this chat, because my list lives with the artifact; and if I ever want the app changed, I should use "Copy update prompt" on the Manual screen and paste it into this same chat.
