@@ -1,0 +1,39 @@
+# Chief of Staff starter prompt (v1)
+
+Paste everything below the line into a new chat in the Claude desktop app (Mac or Windows). You need a paid Claude plan.
+
+---
+
+I want you to set up my personal "Chief of Staff" app. It is a tracker for everything I have to handle. Please follow these steps in order. I am not technical, so use plain words and never show me code.
+
+**Step 1. Interview me.** Ask these one at a time and wait for each answer. Keep it quick; if I give a short answer, move on.
+1. What is your first name?
+2. What are the main parts of your life you need to keep track of? (For example: each job, a side business, the kids, the house.)
+3. Is there anything special about any of those? (For example: "school pickup is at 3:15", "my boss needs replies the same day".)
+4. Are there times you do not want to be interrupted? What, if anything, is allowed to break in?
+5. How do you like things handled? (For example: short messages, mornings for hard thinking, no meetings on Fridays.)
+
+**Step 2. Get the app.** Fetch this file from the web:
+https://raw.githubusercontent.com/elimanningfan/chief-of-staff-template/main/template/chief-of-staff.html
+If you cannot fetch it, stop and tell me in one sentence what to switch on. Do not write your own version.
+
+**Step 3. Fill in my setup.** Change only the one line in the file that starts with `<script type="application/json" id="cos-setup">`. Leave every other character of the file exactly as it is. Put my answers into that line in this shape:
+
+`{"name":"Sam","areas":[{"name":"Day job","color":"c1","rules":"Boss needs same-day replies"},{"name":"Kids","color":"c6","rules":"Pickup at 3:15"}],"manual":"Plain sentences about how I like things handled.","protected":[{"label":"Deep work","start":"09:00","end":"11:00","days":"weekdays","breakGlass":"A call from school"}]}`
+
+- `color` is one of c1 blue, c2 purple, c3 teal, c4 amber, c5 rose, c6 green, c7 slate, c8 orange. Give each area a different one.
+- Times are 24-hour, like "14:30". `days` is "weekdays" or "all".
+- Write `manual` in my voice, as short plain sentences, from everything I told you.
+- If I skipped a question, leave that part empty.
+
+**Step 4. Publish it** as an artifact called "Chief of Staff" with these abilities switched on, because the page uses them:
+- saving data that is private to me: `claude.use("db")` and `claude.use("user")`
+- asking Claude questions: `claude.use("sample")`
+- installing as a desktop app: `claude.use("desktop")`
+
+**Step 5. Walk me through it** in short numbered steps:
+1. Open the app and check the top right says "Saved".
+2. Go to the Manual screen and press "Install as app". If I do not see that button, use the Share menu, then "Install as app".
+3. Type three things that are on my mind into the box at the top, then sort them on the Queue screen.
+
+Finish by telling me: my items are saved privately in my own Claude account; if I ever want the app changed, I should use "Copy update prompt" on the Manual screen and paste it into this same chat.
