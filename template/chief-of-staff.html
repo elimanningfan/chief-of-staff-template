@@ -1,102 +1,190 @@
 <title>Chief of Staff</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <!-- PERSONAL SETUP: the only part of this file that changes per person. Colors are c1 blue, c2 purple, c3 teal, c4 amber, c5 rose, c6 green, c7 slate, c8 orange. Times are 24-hour "HH:MM". days is "all" or "weekdays". -->
 <script type="application/json" id="cos-setup">{"name":"","areas":[],"manual":"","protected":[]}</script>
 <style>
-/* Layout: one working column. Sticky top bar holds tabs and the capture box; each tab is a stack of plain sections that ends in an action. */
+/* Layout: a command desk. A fixed strip of live numbers on top, then panels in a two-column grid that stacks when narrow. Numbers and labels in mono, sentences in sans. Dark first; light follows the viewer's theme. */
 :root {
-  --bg: #f3f5f8; --surface: #ffffff; --fg: #18202b; --muted: #5b6676; --line: #d9dfe7; --soft: #e9edf3;
-  --accent: #2446a6; --accent-fg: #ffffff;
-  --ok: #1f7a4d; --warn: #9a5b00; --bad: #a3282e;
-  --decide: #7a3fb0; --do: #2446a6; --delegate: #0f7a7a; --waiting: #9a5b00;
-  --c1: #2446a6; --c2: #7a3fb0; --c3: #0f7a7a; --c4: #9a5b00; --c5: #b03060; --c6: #1f7a4d; --c7: #55606f; --c8: #b5501a;
-  --display: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
-  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bg: #0b0e13; --panel: #121720; --soft: #1a212d; --line: #263142; --fg: #e6ebf2; --muted: #8f9bb0;
+  --accent: #ffb224; --accent-fg: #1a1200;
+  --ok: #3ddc97; --warn: #ff9a3d; --bad: #ff5d6c;
+  --decide: #b58cff; --do: #5aa9ff; --delegate: #36d6c3; --waiting: #e8c15a;
+  --c1: #5aa9ff; --c2: #b58cff; --c3: #36d6c3; --c4: #e8c15a; --c5: #ff8fb3; --c6: #3ddc97; --c7: #a3aebd; --c8: #ff9a3d;
+  --surface: var(--panel);
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #11151b; --surface: #1a2029; --fg: #e8ecf2; --muted: #9aa5b5; --line: #2c3542; --soft: #232b36;
-  --accent: #8fa8f5; --accent-fg: #0f1420;
-  --ok: #5fcf95; --warn: #e6b05a; --bad: #f08a8f;
-  --decide: #c29bea; --do: #8fa8f5; --delegate: #5fcfcf; --waiting: #e6b05a;
-  --c1: #8fa8f5; --c2: #c29bea; --c3: #5fcfcf; --c4: #e6b05a; --c5: #f08fb0; --c6: #5fcf95; --c7: #a3aebd; --c8: #f0a070;
-  color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #11151b; --surface: #1a2029; --fg: #e8ecf2; --muted: #9aa5b5; --line: #2c3542; --soft: #232b36;
-  --accent: #8fa8f5; --accent-fg: #0f1420;
-  --ok: #5fcf95; --warn: #e6b05a; --bad: #f08a8f;
-  --decide: #c29bea; --do: #8fa8f5; --delegate: #5fcfcf; --waiting: #e6b05a;
-  --c1: #8fa8f5; --c2: #c29bea; --c3: #5fcfcf; --c4: #e6b05a; --c5: #f08fb0; --c6: #5fcf95; --c7: #a3aebd; --c8: #f0a070;
-  color-scheme: dark }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #e9edf2; --panel: #ffffff; --soft: #eef1f5; --line: #c9d1dc; --fg: #131a24; --muted: #556070;
+  --accent: #9a5a00; --accent-fg: #ffffff;
+  --ok: #17794a; --warn: #a85400; --bad: #b3262e;
+  --decide: #6d3bb0; --do: #1f5fbf; --delegate: #0b7a70; --waiting: #8a6400;
+  --c1: #1f5fbf; --c2: #6d3bb0; --c3: #0b7a70; --c4: #8a6400; --c5: #b03060; --c6: #17794a; --c7: #55606f; --c8: #b5501a;
+  color-scheme: light } }
+:root[data-theme="light"] {
+  --bg: #e9edf2; --panel: #ffffff; --soft: #eef1f5; --line: #c9d1dc; --fg: #131a24; --muted: #556070;
+  --accent: #9a5a00; --accent-fg: #ffffff;
+  --ok: #17794a; --warn: #a85400; --bad: #b3262e;
+  --decide: #6d3bb0; --do: #1f5fbf; --delegate: #0b7a70; --waiting: #8a6400;
+  --c1: #1f5fbf; --c2: #6d3bb0; --c3: #0b7a70; --c4: #8a6400; --c5: #b03060; --c6: #17794a; --c7: #55606f; --c8: #b5501a;
+  color-scheme: light }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.gutter { max-width: 880px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
-.top .gutter { padding-block: 12px 10px; display: flex; flex-direction: column; gap: 10px; }
-.brand { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-h1 { font-family: var(--display); font-size: 20px; font-weight: 600; margin: 0; }
-h2 { font-family: var(--display); font-size: 16px; font-weight: 600; margin: 0; text-wrap: balance; }
-h3 { font-size: 13px; font-weight: 600; margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.gutter { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 p { margin: 0; }
-.status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+h1 { font-family: var(--mono); font-size: 13px; font-weight: 600; margin: 0; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+h2 { font-family: var(--mono); font-size: 12px; font-weight: 600; margin: 0; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); text-wrap: balance; }
+h3 { font-family: var(--mono); font-size: 11px; font-weight: 600; margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.muted { color: var(--muted); } .small { font-size: 13px; }
+
+/* Top: brand, live numbers, tabs, capture */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+@media (max-height: 620px) { .top { position: static; } }
+.top .gutter { padding-block: 10px; display: flex; flex-direction: column; gap: 10px; }
+.brand { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.status { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+#clock { margin-right: 6px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
 .dot[data-state="ok"] { background: var(--ok); } .dot[data-state="warn"] { background: var(--warn); } .dot[data-state="bad"] { background: var(--bad); }
-nav { display: flex; gap: 4px; flex-wrap: wrap; }
-nav a { color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 6px; font-weight: 500; }
-nav a[aria-current="page"] { background: var(--soft); color: var(--fg); }
-nav a .n { font-variant-numeric: tabular-nums; margin-left: 5px; color: var(--accent); }
-form.capture, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-input, select, textarea, button { font: inherit; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 11px; background: var(--surface); }
+.tickerwrap { overflow-x: auto; margin-inline: -4px; padding-inline: 4px; }
+.ticker { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(92px, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; min-width: max-content; }
+.tick { background: var(--panel); padding: 7px 10px 6px; text-decoration: none; display: flex; flex-direction: column; gap: 1px; color: var(--fg); }
+.tick:hover { background: var(--soft); }
+.tick-n { font-family: var(--mono); font-size: 22px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tick-l { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.tick.zero .tick-n { color: var(--muted); font-weight: 400; }
+.t-decide .tick-n, td.t-decide { color: var(--decide); } .t-do .tick-n, td.t-do { color: var(--do); }
+.t-delegate .tick-n, td.t-delegate { color: var(--delegate); } .t-waiting .tick-n, td.t-waiting { color: var(--waiting); }
+.t-bad .tick-n, td.t-bad { color: var(--bad); } .t-ok .tick-n { color: var(--ok); } .t-queue .tick-n { color: var(--accent); }
+.navrow { display: flex; gap: 10px 16px; align-items: center; flex-wrap: wrap; }
+nav { display: flex; gap: 2px; flex-wrap: wrap; }
+nav a { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); text-decoration: none; padding: 6px 11px; border-radius: 4px; border: 1px solid transparent; }
+nav a:hover { color: var(--fg); }
+nav a[aria-current="page"] { color: var(--accent); border-color: var(--line); background: var(--panel); }
+nav a .n { margin-left: 6px; color: var(--accent); font-variant-numeric: tabular-nums; }
+form.capture { flex: 1 1 320px; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.prompt { font-family: var(--mono); color: var(--accent); font-weight: 600; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* Controls */
+input, select, textarea, button { font: inherit; color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 8px 11px; background: var(--panel); }
 input[type="text"], textarea { flex: 1 1 200px; min-width: 0; }
+input::placeholder, textarea::placeholder { color: var(--muted); }
 textarea { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; }
 button { cursor: pointer; font-weight: 500; }
+button:hover:not(:disabled) { border-color: var(--muted); }
 button:disabled { opacity: 0.5; cursor: default; }
-button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
 button.sm, select.sm, input.sm { padding: 4px 9px; font-size: 13px; }
 button.pile { border-color: var(--p); color: var(--p); }
-button.pile.suggested { background: var(--p); color: var(--surface); }
+button.pile.suggested { background: var(--p); color: var(--panel); }
+button.linkish { border: 0; background: none; padding: 0; color: inherit; font-weight: 500; text-align: left; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-main.gutter { padding-block: 22px 44px; display: flex; flex-direction: column; gap: 26px; }
-section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.muted { color: var(--muted); } .small { font-size: 13px; }
-.banner { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 6px; padding: 10px 14px; }
+input[type="checkbox"] { padding: 0; accent-color: var(--accent); }
+
+/* Panels */
+main.gutter { padding-block: 18px 80px; display: flex; flex-direction: column; gap: 14px; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.banner { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 4px; padding: 10px 14px; }
 .banner.bad { border-left-color: var(--bad); }
 .toast { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
 .toast .banner { pointer-events: auto; border-color: var(--fg); border-left-width: 4px; }
-ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-ul.list > li { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; display: flex; flex-direction: column; gap: 7px; }
+
+/* The reading: one word for where you stand, one sentence, one action */
+.reading { flex-direction: row; align-items: center; gap: 8px 20px; flex-wrap: wrap; border-left: 4px solid var(--tone); }
+.reading-word { font-family: var(--mono); font-size: 26px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tone); line-height: 1.1; }
+.reading-text { flex: 1 1 280px; min-width: 0; font-size: 16px; max-width: 62ch; }
+.r-ok { --tone: var(--ok); } .r-warn { --tone: var(--warn); } .r-bad { --tone: var(--bad); } .r-info { --tone: var(--accent); }
+
+/* Lists */
+ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+ul.list > li { padding: 9px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+ul.list > li:first-child { border-top: 0; padding-top: 2px; }
 .line { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
 .line .text { min-width: 0; overflow-wrap: anywhere; flex: 1 1 220px; }
 .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
-.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.chip .sw { width: 7px; height: 7px; border-radius: 50%; background: var(--k, var(--muted)); }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.chip .sw, th .sw { width: 8px; height: 8px; border-radius: 2px; background: var(--k, var(--muted)); display: inline-block; }
 .chip.over { border-color: var(--bad); color: var(--bad); }
 .chip.pile { border-color: var(--k); color: var(--k); }
-.empty { color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; padding: 14px; }
-.area-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.area-head .num { font-family: var(--display); font-size: 26px; font-weight: 600; color: var(--k); font-variant-numeric: tabular-nums; line-height: 1; }
-.area { border-top: 3px solid var(--k); padding-top: 10px; }
+.chip.now { border-color: var(--accent); color: var(--accent); }
+.empty { color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 12px 14px; }
 details > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 details[open] > summary { margin-bottom: 8px; }
-.answer { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; max-width: 70ch; }
-footer.gutter { color: var(--muted); font-size: 12px; padding-block: 0 28px; }
-@media (prefers-reduced-motion: no-preference) { button, nav a { transition: background-color .12s; } }
+details.edit > summary { font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+.timeline li.nowline { color: var(--accent); font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; }
+.time { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); margin-right: 10px; }
+
+/* Getting set up */
+ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+ol.steps li { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+ol.steps .check { width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: var(--ok); flex: none; }
+ol.steps li.ok { color: var(--muted); } ol.steps li.ok .check { border-color: var(--ok); }
+ol.steps a { color: var(--fg); text-underline-offset: 3px; }
+
+/* The board: areas down, piles across */
+.tablewrap { overflow-x: auto; }
+table.board { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.board th, .board td { padding: 7px 10px; border-top: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.board thead th { border-top: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.board tbody th { font-weight: 500; }
+.board tbody th .sw { margin-right: 8px; }
+.board .num { text-align: right; font-family: var(--mono); font-size: 15px; font-weight: 600; width: 1%; }
+.board thead .num { font-size: 10.5px; }
+.board td.zero { color: var(--line); font-weight: 400; }
+.board td.t-all { color: var(--fg); }
+.board tr.sel th, .board tr.sel td { background: var(--soft); }
+
+/* Sort one at a time */
+.focus-text { font-size: 21px; line-height: 1.35; overflow-wrap: anywhere; max-width: 60ch; }
+.piles4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.pilebtn { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; text-align: left; padding: 10px 12px; border-color: var(--p); align-items: center; }
+.pilebtn .key { grid-row: span 2; font-family: var(--mono); font-size: 12px; width: 22px; height: 22px; border: 1px solid var(--p); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; color: var(--p); }
+.pilebtn .pname { font-family: var(--mono); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--p); font-size: 13px; }
+.pilebtn .phelp { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.pilebtn.suggested { background: var(--soft); box-shadow: inset 0 0 0 1px var(--p); }
+.pilebtn:hover:not(:disabled) { background: var(--soft); border-color: var(--p); }
+
+/* Week */
+.bignum { font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--ok); font-variant-numeric: tabular-nums; line-height: 1; }
+.spark { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 74px; align-items: end; }
+.bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%; }
+.barfill { width: 100%; min-height: 2px; background: var(--line); border-radius: 2px 2px 0 0; }
+.bar.has .barfill { background: var(--ok); }
+.barl { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.bar.now .barl { color: var(--accent); }
+
+.area-detail { border-top: 3px solid var(--k); }
+.answer { white-space: pre-wrap; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; max-width: 70ch; }
+kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; color: var(--muted); }
+footer.gutter { color: var(--muted); font-family: var(--mono); font-size: 11px; padding-block: 0 28px; }
+@media (prefers-reduced-motion: no-preference) { button, nav a, .tick { transition: background-color .12s, border-color .12s; } }
 </style>
 
 <div class="top"><div class="gutter">
   <div class="brand">
     <h1 id="app-name">Chief of Staff</h1>
-    <span class="status"><span class="dot" id="save-dot"></span><span id="save-text">Connecting…</span></span>
+    <span class="status"><span id="clock"></span><span class="dot" id="save-dot"></span><span id="save-text">Connecting…</span></span>
   </div>
-  <nav id="tabs" aria-label="Screens"></nav>
-  <form class="capture" id="capture">
-    <input type="text" id="capture-text" maxlength="300" placeholder="Something on your mind? Add it to the Queue and sort it later." aria-label="Add to Queue" autocomplete="off">
-    <button class="primary" id="capture-btn" type="submit">Add to Queue</button>
-  </form>
+  <div class="tickerwrap"><div class="ticker" id="ticker" aria-label="Where you stand right now"></div></div>
+  <div class="navrow">
+    <nav id="tabs" aria-label="Screens"></nav>
+    <form class="capture" id="capture">
+      <span class="prompt" aria-hidden="true">&gt;</span>
+      <input type="text" id="capture-text" maxlength="300" placeholder="Something on your mind? Type it here and press Enter." aria-label="Add to Queue" autocomplete="off">
+      <button class="primary" id="capture-btn" type="submit">Add</button>
+    </form>
+  </div>
 </div></div>
 <main class="gutter" id="view"></main>
 <div class="toast" id="toast" hidden><div class="gutter" id="toast-body"></div></div>
-<footer class="gutter">Chief of Staff template 1.4 · Your items are saved privately to your own Claude account.</footer>
+<footer class="gutter">Chief of Staff template 2.0 · Saved privately to your own Claude account · Press <kbd>/</kbd> to capture</footer>
 
 <script type="module">
 const PILES = [["decide", "Decide"], ["do", "Do"], ["delegate", "Delegate"], ["waiting", "Waiting"]];
@@ -203,6 +291,8 @@ function setSave(state, text) { $("save-dot").dataset.state = state; $("save-tex
 function flash(text, kind) { notice = text ? { text, kind: kind || "info" } : null; rerender(true); }
 
 // ---------- small pieces ----------
+let openArea = null, skipped = [], queueSort = null;
+const PILE_HELP = { decide: "Needs your call", do: "Yours to do", delegate: "Hand it to someone", waiting: "Someone else has it" };
 const area = (id) => profile?.areas.find((a) => a.id === id);
 const areaChip = (id) => { const a = area(id); return a ? h("span", { class: "chip", style: `--k: var(--${a.color})` }, h("span", { class: "sw" }), a.name) : null; };
 const dueChip = (due) => (due ? h("span", { class: "chip" + (isOver(due) ? " over" : "") }, isOver(due) ? "Overdue · " + niceDate(due) : due === today() ? "Today" : niceDate(due)) : null);
@@ -210,44 +300,127 @@ const pileChip = (p) => h("span", { class: "chip pile", style: `--k: var(--${p})
 const open = () => items.filter((i) => !i.done);
 const areaSelect = (value, id) => h("select", { class: "sm", id, "aria-label": "Area" }, h("option", { value: "" }, "No area"), profile.areas.map((a) => h("option", { value: a.id, selected: a.id === value }, a.name)));
 const empty = (text) => h("p", { class: "empty" }, text);
+const panel = (title, aside, ...kids) => h("section", {}, h("div", { class: "panel-head" }, h("h2", {}, title), aside || null), kids);
+const go = (tab) => { if (route() === tab) rerender(true); else location.hash = tab; };
+const startOfToday = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t.getTime(); };
+const doneToday = () => { const t = startOfToday(); return items.filter((i) => i.done && (i.doneAt || 0) >= t).length + commits.filter((c) => c.done && (c.doneAt || 0) >= t).length; };
+const finish = (it) => patchItem(it.id, { done: true, doneAt: Date.now(), pinned: false });
 
-function itemRow(it, actions) {
+function itemRow(it, actions, editable = true) {
+  const ids = ["et-", "ea-", "ed-", "ew-"].map((p) => p + it.id);
   return h("li", {},
     h("div", { class: "line" }, h("span", { class: "text" }, it.text), h("span", { class: "row" }, actions)),
-    h("div", { class: "meta" }, it.pile !== "queue" && pileChip(it.pile), areaChip(it.areaId), dueChip(it.due), it.who && h("span", {}, "With " + it.who)));
+    h("div", { class: "meta" }, it.pile !== "queue" && pileChip(it.pile), areaChip(it.areaId), dueChip(it.due), it.who && h("span", {}, "With " + it.who)),
+    editable ? h("details", { class: "edit" }, h("summary", {}, "Edit"),
+      h("div", { class: "row" },
+        h("input", { type: "text", id: ids[0], value: it.text, maxLength: 300, "aria-label": "What it is" }),
+        areaSelect(it.areaId, ids[1]),
+        h("input", { class: "sm", type: "date", id: ids[2], value: it.due || "", "aria-label": "Due date" }),
+        h("input", { class: "sm", type: "text", id: ids[3], value: it.who || "", placeholder: "Who", maxLength: 80, "aria-label": "Who", style: "flex: 0 1 130px" }),
+        h("button", { class: "sm primary", onclick: () => {
+          const patch = { text: $(ids[0]).value.trim().slice(0, 300) || it.text, areaId: $(ids[1]).value, due: $(ids[2]).value, who: $(ids[3]).value.trim().slice(0, 80) };
+          for (const id of ids) clearIds.add(id);
+          patchItem(it.id, patch);
+        } }, "Save"))) : null);
+}
+
+// The strip of live numbers at the top of every screen.
+function renderTicker() {
+  const o = open(), n = (p) => o.filter((i) => i.pile === p).length;
+  const over = o.filter((i) => i.pile !== "queue" && isOver(i.due)).length + commits.filter((c) => !c.done && isOver(c.due)).length;
+  const cells = [["To sort", n("queue"), "queue", "queue"], ["Decide", n("decide"), "areas", "decide"], ["Do", n("do"), "areas", "do"], ["Delegated", n("delegate"), "areas", "delegate"],
+    ["Waiting", n("waiting"), "areas", "waiting"], ["Overdue", over, "areas", "bad"], ["Owed to you", commits.filter((c) => !c.done && c.dir === "theirs").length, "today", ""], ["Closed today", doneToday(), "areas", "ok"]];
+  $("ticker").replaceChildren(...cells.map(([label, num, tab, tone]) => h("a", { class: "tick" + (tone ? " t-" + tone : "") + (num ? "" : " zero"), href: "#" + tab },
+    h("span", { class: "tick-n" }, profile ? String(num) : "–"), h("span", { class: "tick-l" }, label))));
 }
 
 // ---------- screens ----------
+// One word for where you stand, one sentence, one next move.
+function reading() {
+  const o = open(), q = o.filter((i) => i.pile === "queue").length, pinned = o.filter((i) => i.pinned).length;
+  const over = o.filter((i) => i.pile !== "queue" && isOver(i.due)).length, owedLate = commits.filter((c) => !c.done && c.dir === "theirs" && isOver(c.due)).length;
+  const cand = o.filter((i) => i.pile === "decide" || i.pile === "do").length, closed = doneToday();
+  if (!o.length && !commits.some((c) => !c.done)) return { word: "Clear", tone: "ok", text: items.length ? "Nothing needs you right now." : "Nothing here yet. Type the first thing on your mind into the box above and press Enter." };
+  if (over) return { word: "Behind", tone: "bad", text: `${over} thing${over === 1 ? " is" : "s are"} past due. Do the oldest one first, or give it a new date.`, act: ["See what is overdue", "areas"] };
+  if (q >= 8) return { word: "Piling up", tone: "warn", text: `${q} things are waiting to be sorted. Two minutes of sorting will make this feel smaller.`, act: ["Sort the Queue", "queue"] };
+  if (owedLate) return { word: "Chase", tone: "warn", text: `${owedLate} promise${owedLate === 1 ? "" : "s"} made to you ${owedLate === 1 ? "is" : "are"} late. A short nudge is usually all it takes.`, act: sample && !sampleDenied ? ["Draft a nudge", "ask"] : null };
+  if (q) return { word: "Sort", tone: "warn", text: `${q} new thing${q === 1 ? "" : "s"} to sort. Then you will know exactly where you stand.`, act: ["Sort the Queue", "queue"] };
+  if (!pinned && cand) return { word: "Pick three", tone: "info", text: "Everything is sorted. Choose up to three things below that only you can do today." };
+  return { word: "On track", tone: "ok", text: `${pinned} picked for today, ${closed} closed so far.` };
+}
+
+function startPanel() {
+  const f = profile.flags || {};
+  if (f.startDone) return null;
+  const steps = [
+    ["Add three things that are on your mind", items.length >= 3, null],
+    ["Sort them into piles", items.some((i) => i.pile !== "queue"), "queue"],
+    ["Pick what only you can do today", items.some((i) => i.pinned || i.done), null],
+    ["Check your email for things to handle", !!f.mail, mcp ? "queue" : null],
+    ["Keep a spare copy in your Google Drive", !!profile.drive?.last, mcp ? "manual" : null],
+  ];
+  const done = steps.filter((s) => s[1]).length;
+  if (done === steps.length) return null;
+  return panel("Getting set up", h("span", { class: "row" }, h("span", { class: "muted small" }, `${done} of ${steps.length} done`), h("button", { class: "sm", onclick: () => saveProfile({ flags: { ...f, startDone: true } }) }, "Hide this")),
+    h("ol", { class: "steps" }, steps.map(([label, ok, tab]) => h("li", { class: ok ? "ok" : "" }, h("span", { class: "check", "aria-hidden": "true" }, ok ? "✓" : ""), tab && !ok ? h("a", { href: "#" + tab }, label) : h("span", {}, label)))));
+}
+
+function weekPanel() {
+  const t0 = startOfToday(), stamps = [...items.filter((i) => i.done), ...commits.filter((c) => c.done)].map((x) => x.doneAt || 0);
+  const days = [...Array(7)].map((_, k) => t0 - (6 - k) * 86400000);
+  const counts = days.map((d, k) => stamps.filter((t) => t >= d && (k === 6 || t < days[k + 1])).length), max = Math.max(1, ...counts), total = counts.reduce((a, b) => a + b, 0);
+  return panel("Closed in the last 7 days", h("span", { class: "bignum" }, String(total)),
+    h("div", { class: "spark", role: "img", "aria-label": `Closed per day, oldest first: ${counts.join(", ")}` }, days.map((d, k) => h("div", { class: "bar" + (k === 6 ? " now" : "") + (counts[k] ? " has" : "") },
+      h("span", { class: "barfill", style: `height: ${Math.round((counts[k] / max) * 100)}%` }), h("span", { class: "barl" }, new Date(d).toLocaleDateString(undefined, { weekday: "narrow" }))))),
+    total ? null : h("p", { class: "muted small" }, "Finished things show up here, so you can see the week moving."));
+}
+
+// Areas down the side, piles across the top.
+function board() {
+  const o = open().filter((i) => i.pile !== "queue");
+  const rows = [...profile.areas, { id: "", name: "No area", color: "c7" }].map((a) => ({ a, mine: o.filter((i) => (a.id ? i.areaId === a.id : !area(i.areaId))) })).filter((r) => r.a.id || r.mine.length);
+  const cell = (n, tone) => h("td", { class: "num " + (n ? tone : "zero") }, n ? String(n) : "·");
+  return h("div", { class: "tablewrap" }, h("table", { class: "board" },
+    h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Area"), PILES.map(([, n]) => h("th", { class: "num", scope: "col" }, n)), h("th", { class: "num", scope: "col" }, "Overdue"), h("th", { class: "num", scope: "col" }, "Open"))),
+    h("tbody", {}, rows.map(({ a, mine }) => h("tr", { class: route() === "areas" && openArea === a.id ? "sel" : "" },
+      h("th", { scope: "row" }, h("span", { class: "sw", style: `--k: var(--${a.color})` }), h("button", { class: "linkish", onclick: () => { openArea = a.id; go("areas"); } }, a.name)),
+      PILES.map(([p]) => cell(mine.filter((i) => i.pile === p).length, "t-" + p)), cell(mine.filter((i) => isOver(i.due)).length, "t-bad"), cell(mine.length, "t-all"))))));
+}
+
 function viewToday() {
-  const out = [];
+  const out = [driveNudge()];
   const hm = nowHM(), wd = new Date().getDay(), weekday = wd >= 1 && wd <= 5;
   const blocks = (profile.protected || []).filter((p) => p.days === "all" || weekday).sort((a, b) => a.start.localeCompare(b.start));
   const live = blocks.find((p) => (p.start <= p.end ? p.start <= hm && hm < p.end : hm >= p.start || hm < p.end));
-  out.push(driveNudge());
   if (live) out.push(h("div", { class: "banner" }, h("strong", {}, `Protected until ${live.end}: ${live.label}. `), live.breakGlass ? "Only interrupt for: " + live.breakGlass : "Nothing should interrupt this."));
+
+  const r = reading();
+  out.push(h("section", { class: "reading r-" + r.tone }, h("div", { class: "reading-word" }, r.word), h("p", { class: "reading-text" }, r.text), r.act ? h("button", { class: "primary", onclick: () => go(r.act[1]) }, r.act[0]) : null));
+  out.push(startPanel());
 
   const pinned = open().filter((i) => i.pinned).sort(byDue);
   const candidates = open().filter((i) => !i.pinned && (i.pile === "decide" || i.pile === "do")).sort(byDue).slice(0, 6);
-  out.push(h("section", {},
-    h("h2", {}, "Only you can do these"),
+  const three = panel("Only you can do these", h("span", { class: "muted small" }, `${pinned.length} of 3 picked`),
     pinned.length ? h("ul", { class: "list" }, pinned.map((it) => itemRow(it, [
-      h("button", { class: "sm primary", onclick: () => patchItem(it.id, { done: true, doneAt: Date.now(), pinned: false }) }, "Done"),
+      h("button", { class: "sm primary", onclick: () => finish(it) }, "Done"),
       h("button", { class: "sm", onclick: () => patchItem(it.id, { pinned: false }) }, "Not today")])))
-      : empty("Pick up to three things for today from the list below. Keep it to what only you can do."),
+      : empty(candidates.length ? "Pick up to three things for today from the list below. Keep it to what only you can do." : "Nothing sorted into Decide or Do yet. Add things with the box at the top, then sort them on the Queue screen."),
     candidates.length && pinned.length < 3 ? h("details", { open: !pinned.length }, h("summary", {}, `Choose from Decide and Do (${3 - pinned.length} left to pick)`),
-      h("ul", { class: "list" }, candidates.map((it) => itemRow(it, [h("button", { class: "sm", onclick: () => patchItem(it.id, { pinned: true }) }, "Pick for today")])))) : null,
-    !candidates.length && !pinned.length ? h("p", { class: "muted small" }, "Nothing sorted into Decide or Do yet. Add things with the box at the top, then sort them on the Queue screen.") : null));
+      h("ul", { class: "list" }, candidates.map((it) => itemRow(it, [h("button", { class: "sm", onclick: () => patchItem(it.id, { pinned: true }) }, "Pick for today")], false)))) : null);
 
   const dueToday = open().filter((i) => i.due && i.due <= today() && !i.pinned && i.pile !== "queue").sort(byDue);
-  out.push(h("section", {}, h("h2", {}, "Your day"),
-    blocks.length ? h("ul", { class: "list" }, blocks.map((p) => h("li", {}, h("div", { class: "line" }, h("span", { class: "text" }, `${p.start} to ${p.end}  ${p.label}`), h("span", { class: "chip" }, "Protected"))))) : null,
-    dueToday.length ? h("ul", { class: "list" }, dueToday.map((it) => itemRow(it, [h("button", { class: "sm", onclick: () => patchItem(it.id, { done: true, doneAt: Date.now() }) }, "Done")]))) : null,
-    !blocks.length && !dueToday.length ? empty("Nothing due today and no protected time set. You can add protected time on the Manual screen.") : null));
+  const rows = blocks.map((p) => ({ t: p.start, el: h("li", {}, h("div", { class: "line" }, h("span", { class: "text" }, h("span", { class: "time" }, `${p.start}–${p.end}`), p.label), h("span", { class: "chip" + (p === live ? " now" : "") }, p === live ? "Now" : "Protected"))) }));
+  if (blocks.length && !live) rows.push({ t: hm, el: h("li", { class: "nowline" }, `${hm}  NOW`) });
+  rows.sort((a, b) => a.t.localeCompare(b.t));
+  const day = panel("Your day", h("span", { class: "muted small" }, new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })),
+    rows.length ? h("ul", { class: "list timeline" }, rows.map((x) => x.el)) : null,
+    dueToday.length ? [h("h3", {}, "Due today or earlier"), h("ul", { class: "list" }, dueToday.map((it) => itemRow(it, [h("button", { class: "sm", onclick: () => finish(it) }, "Done")])))] : null,
+    !rows.length && !dueToday.length ? empty("Nothing due today and no protected time set. You can add protected time on the Manual screen.") : null);
 
   const theirs = commits.filter((c) => !c.done && c.dir === "theirs").sort(byDue), mine = commits.filter((c) => !c.done && c.dir === "mine").sort(byDue);
   const cRow = (c, label) => h("li", {}, h("div", { class: "line" }, h("span", { class: "text" }, h("strong", {}, c.who || "Someone"), ": " + c.what),
     h("span", { class: "row" }, dueChip(c.due), h("button", { class: "sm", onclick: () => patchCommit(c.id, { done: true, doneAt: Date.now() }) }, label))));
-  out.push(h("section", {}, h("h2", {}, "Who owes you what"),
+  const owed = panel("Who owes you what", h("span", { class: "muted small" }, theirs.length ? `${theirs.length} open` : ""),
     theirs.length ? h("ul", { class: "list" }, theirs.map((c) => cRow(c, "Received"))) : empty("Nobody owes you anything that you have written down. Add a promise below so the follow-up does not get lost."),
     mine.length ? [h("h3", {}, "What you owe"), h("ul", { class: "list" }, mine.map((c) => cRow(c, "Delivered")))] : null,
     h("form", { class: "row", onsubmit: (e) => {
@@ -256,33 +429,47 @@ function viewToday() {
       addCommit({ dir: $("c-dir").value, who: $("c-who").value.trim().slice(0, 80), what: what.slice(0, 300), due: $("c-due").value });
       $("c-what").value = ""; $("c-who").value = ""; $("c-due").value = "";
     } },
-      h("select", { id: "c-dir", "aria-label": "Direction" }, h("option", { value: "theirs" }, "They owe me"), h("option", { value: "mine" }, "I owe them")),
-      h("input", { type: "text", id: "c-who", placeholder: "Who", maxLength: 80, "aria-label": "Who", style: "flex: 0 1 130px" }),
-      h("input", { type: "text", id: "c-what", placeholder: "What was promised", maxLength: 300, "aria-label": "What" }),
-      h("input", { type: "date", id: "c-due", "aria-label": "By when" }),
-      h("button", { type: "submit" }, "Add promise"))));
+      h("select", { class: "sm", id: "c-dir", "aria-label": "Direction" }, h("option", { value: "theirs" }, "They owe me"), h("option", { value: "mine" }, "I owe them")),
+      h("input", { class: "sm", type: "text", id: "c-who", placeholder: "Who", maxLength: 80, "aria-label": "Who", style: "flex: 0 1 110px" }),
+      h("input", { class: "sm", type: "text", id: "c-what", placeholder: "What was promised", maxLength: 300, "aria-label": "What" }),
+      h("input", { class: "sm", type: "date", id: "c-due", "aria-label": "By when" }),
+      h("button", { class: "sm", type: "submit" }, "Add promise")));
+
+  out.push(h("div", { class: "grid2" }, h("div", { class: "col" }, three, day), h("div", { class: "col" }, owed, weekPanel())));
+  out.push(panel("Your areas", h("span", { class: "muted small" }, "Press an area to open it"), board()));
   return out;
 }
 
 function viewQueue() {
-  const q = open().filter((i) => i.pile === "queue").sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-  if (!q.length) return [h("section", {}, h("h2", {}, "Queue"), empty("The Queue is clear. When something lands on you, type it in the box at the top and sort it here later.")), mailSection()];
+  queueSort = null;
+  let q = open().filter((i) => i.pile === "queue").sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  if (!q.length) return [panel("Queue", null, empty("The Queue is clear. When something lands on you, type it in the box at the top and sort it here later.")), mailSection()];
+  skipped = skipped.filter((id) => q.some((i) => i.id === id));
+  q = [...q.filter((i) => !skipped.includes(i.id)), ...q.filter((i) => skipped.includes(i.id))];
+  const sort = (it, pile) => { delete suggestions[it.id]; patchItem(it.id, { pile, areaId: $("qa-" + it.id).value, due: $("qd-" + it.id).value, who: $("qw-" + it.id).value.trim().slice(0, 80) }); };
+  const fields = (it) => h("div", { class: "row" }, areaSelect(it.areaId || suggestions[it.id]?.areaId, "qa-" + it.id),
+    h("input", { class: "sm", type: "date", id: "qd-" + it.id, value: it.due || "", "aria-label": "Due date" }),
+    h("input", { class: "sm", type: "text", id: "qw-" + it.id, value: it.who || "", placeholder: "Who, if someone else has it", maxLength: 80, "aria-label": "Who", style: "flex: 1 1 150px" }));
+  const first = q[0], rest = q.slice(1), sug = suggestions[first.id];
+  queueSort = (n) => sort(first, PILES[n][0]);
   return [h("section", {},
-    h("div", { class: "line" }, h("h2", {}, `${q.length} to sort`),
-      sample && !sampleDenied ? h("button", { class: "sm", id: "suggest-btn", onclick: suggestAll }, "Suggest piles with Claude") : null),
-    h("p", { class: "muted small" }, "Decide: needs your call. Do: yours to do. Delegate: hand it to someone. Waiting: someone else has it."),
-    h("ul", { class: "list" }, q.map((it) => {
-      const sug = suggestions[it.id];
-      const sort = (pile) => { delete suggestions[it.id]; patchItem(it.id, { pile, areaId: $("qa-" + it.id).value, due: $("qd-" + it.id).value, who: $("qw-" + it.id).value.trim().slice(0, 80) }); };
-      return h("li", {},
-        h("div", { class: "line" }, h("span", { class: "text" }, it.text),
-          h("button", { class: "sm", onclick: () => patchItem(it.id, { done: true, doneAt: Date.now() }), "aria-label": "Drop: " + it.text }, "Drop")),
-        h("div", { class: "row" }, areaSelect(it.areaId || sug?.areaId, "qa-" + it.id),
-          h("input", { class: "sm", type: "date", id: "qd-" + it.id, value: it.due || "", "aria-label": "Due date" }),
-          h("input", { class: "sm", type: "text", id: "qw-" + it.id, value: it.who || "", placeholder: "Who, if someone else has it", maxLength: 80, "aria-label": "Who", style: "flex: 1 1 150px" })),
-        h("div", { class: "row" }, PILES.map(([p, name]) => h("button", { class: "sm pile" + (sug?.pile === p ? " suggested" : ""), style: `--p: var(--${p})`, onclick: () => sort(p) }, name)),
-          sug?.why ? h("span", { class: "muted small" }, "Suggested: " + sug.why) : null));
-    }))), mailSection()];
+    h("div", { class: "panel-head" }, h("h2", {}, "Sort this one"), h("span", { class: "row" }, h("span", { class: "muted small" }, `${q.length} left to sort`),
+      sample && !sampleDenied ? h("button", { class: "sm", id: "suggest-btn", onclick: suggestAll }, "Suggest piles with Claude") : null)),
+    h("p", { class: "focus-text" }, first.text),
+    fields(first),
+    h("div", { class: "piles4" }, PILES.map(([p, name], k) => h("button", { class: "pilebtn" + (sug?.pile === p ? " suggested" : ""), style: `--p: var(--${p})`, onclick: () => sort(first, p) },
+      h("span", { class: "key", "aria-hidden": "true" }, String(k + 1)), h("span", { class: "pname" }, name), h("span", { class: "phelp" }, sug?.pile === p && sug.why ? "Suggested: " + sug.why : PILE_HELP[p])))),
+    h("div", { class: "row" },
+      rest.length ? h("button", { class: "sm", onclick: () => { skipped.push(first.id); rerender(true); } }, "Skip for now") : null,
+      h("button", { class: "sm", onclick: () => finish(first) }, "Drop it"),
+      h("span", { class: "muted small" }, "Tip: press 1, 2, 3 or 4 on your keyboard."))),
+    rest.length ? h("section", {}, h("details", {}, h("summary", {}, `The other ${rest.length} in the Queue`),
+      h("ul", { class: "list" }, rest.map((it) => { const s = suggestions[it.id]; return h("li", {},
+        h("div", { class: "line" }, h("span", { class: "text" }, it.text), h("button", { class: "sm", onclick: () => finish(it), "aria-label": "Drop: " + it.text }, "Drop")),
+        fields(it),
+        h("div", { class: "row" }, PILES.map(([p, name]) => h("button", { class: "sm pile" + (s?.pile === p ? " suggested" : ""), style: `--p: var(--${p})`, onclick: () => sort(it, p) }, name)),
+          s?.why ? h("span", { class: "muted small" }, "Suggested: " + s.why) : null)); })))) : null,
+    mailSection()];
 }
 
 const MAIL_HELP = {
@@ -347,41 +534,42 @@ async function checkMail() {
     const list = Array.isArray(r?.payload?.threads) ? r.payload.threads : [];
     const threads = list.filter((t) => typeof t?.id === "string").map((t) => { const m = (Array.isArray(t.messages) && t.messages[0]) || {}; return { id: t.id.slice(0, 80), sender: str(m.sender, 120), subject: str(m.subject, 200), snippet: str(m.snippet, 200) }; });
     mail = { status: "ok", threads, at: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) };
+    if (profile && !profile.flags?.mail) saveProfile({ flags: { ...(profile.flags || {}), mail: true } });
   } catch (e) { mail = { status: "error", threads: [], code: e?.code || "upstream_error" }; }
   rerender(true);
 }
 
 function viewAreas() {
-  const out = [];
+  const out = [panel("Your areas", h("span", { class: "muted small" }, "Press an area to see what is in it"), board())];
   const groups = [...profile.areas, { id: "", name: "No area", color: "c7" }];
-  for (const a of groups) {
-    const mine = open().filter((i) => i.pile !== "queue" && (a.id ? i.areaId === a.id : !area(i.areaId)));
-    if (!a.id && !mine.length) continue;
-    const over = mine.filter((i) => isOver(i.due)).length;
-    const counts = PILES.map(([p, n]) => [n, mine.filter((i) => i.pile === p).length]).filter(([, c]) => c).map(([n, c]) => `${c} ${n.toLowerCase()}`).join(" · ");
-    out.push(h("section", { class: "area", style: `--k: var(--${a.color})` },
-      h("div", { class: "area-head" }, h("span", { class: "num" }, String(mine.length)), h("h2", {}, a.name),
-        h("span", { class: "muted small" }, mine.length ? counts + (over ? ` · ${over} overdue` : "") : "Nothing open")),
-      a.rules ? h("p", { class: "muted small" }, a.rules) : null,
-      mine.length ? h("details", { open: mine.length <= 5 }, h("summary", {}, "Show items"),
-        h("ul", { class: "list" }, mine.sort(byDue).map((it) => itemRow(it, [
-          h("select", { class: "sm", "aria-label": "Move to", onchange: (e) => patchItem(it.id, { pile: e.target.value }) }, [["queue", "Back to Queue"], ...PILES].map(([p, n]) => h("option", { value: p, selected: p === it.pile }, n))),
-          h("button", { class: "sm", onclick: () => patchItem(it.id, { done: true, doneAt: Date.now(), pinned: false }) }, "Done")])))) : null,
-      a.id ? h("details", {}, h("summary", {}, "Edit this area"),
-        h("div", { class: "row" },
-          h("input", { type: "text", id: "an-" + a.id, value: a.name, maxLength: 60, "aria-label": "Area name" }),
-          h("select", { id: "ac-" + a.id, "aria-label": "Color" }, COLORS.map(([k, n]) => h("option", { value: k, selected: k === a.color }, n))),
-          h("button", { onclick: () => saveProfile({ areas: profile.areas.map((x) => x.id === a.id ? { ...x, name: $("an-" + a.id).value.trim().slice(0, 60) || x.name, color: $("ac-" + a.id).value } : x) }) }, "Save"),
-          h("button", { disabled: mine.length > 0, title: mine.length ? "Move or finish its items first" : "", onclick: () => saveProfile({ areas: profile.areas.filter((x) => x.id !== a.id) }) }, "Remove area"))) : null));
-  }
-  out.push(h("form", { class: "row", onsubmit: (e) => {
+  const inArea = (a) => open().filter((i) => i.pile !== "queue" && (a.id ? i.areaId === a.id : !area(i.areaId)));
+  let a = groups.find((g) => g.id === openArea);
+  if (!a || (!a.id && !inArea(a).length)) a = groups.find((g) => inArea(g).length) || groups[0];
+  openArea = a.id;
+  const mine = inArea(a).sort(byDue), over = mine.filter((i) => isOver(i.due)).length;
+  out.push(h("section", { class: "area-detail", style: `--k: var(--${a.color})` },
+    h("div", { class: "panel-head" }, h("h2", {}, a.name), h("span", { class: "muted small" }, mine.length ? `${mine.length} open` + (over ? ` · ${over} overdue` : "") : "Nothing open")),
+    a.rules ? h("p", { class: "muted small" }, a.rules) : null,
+    mine.length ? PILES.map(([p, name]) => { const list = mine.filter((i) => i.pile === p); return list.length ? [h("h3", { style: `color: var(--${p})` }, `${name} · ${list.length}`),
+      h("ul", { class: "list" }, list.map((it) => itemRow(it, [
+        h("select", { class: "sm", "aria-label": "Move to", onchange: (e) => patchItem(it.id, { pile: e.target.value }) }, [["queue", "Back to Queue"], ...PILES].map(([v, n]) => h("option", { value: v, selected: v === it.pile }, n))),
+        h("button", { class: "sm", onclick: () => finish(it) }, "Done")])))] : null; })
+      : empty("Nothing open here. Things you sort into this area on the Queue screen will show up in this box."),
+    a.id ? h("details", {}, h("summary", {}, "Rename, recolor or remove this area"),
+      h("div", { class: "row" },
+        h("input", { type: "text", id: "an-" + a.id, value: a.name, maxLength: 60, "aria-label": "Area name" }),
+        h("select", { id: "ac-" + a.id, "aria-label": "Color" }, COLORS.map(([k, n]) => h("option", { value: k, selected: k === a.color }, n))),
+        h("button", { onclick: () => saveProfile({ areas: profile.areas.map((x) => x.id === a.id ? { ...x, name: $("an-" + a.id).value.trim().slice(0, 60) || x.name, color: $("ac-" + a.id).value } : x) }) }, "Save"),
+        h("button", { disabled: mine.length > 0, title: mine.length ? "Move or finish its items first" : "", onclick: () => { openArea = null; saveProfile({ areas: profile.areas.filter((x) => x.id !== a.id) }); } }, "Remove area"))) : null));
+  out.push(h("section", {}, h("form", { class: "row", onsubmit: (e) => {
     e.preventDefault();
     const name = $("new-area").value.trim().slice(0, 60); if (!name || profile.areas.length >= 12) return;
     $("new-area").value = "";
-    saveProfile({ areas: [...profile.areas, { id: newId(), name, color: COLORS[profile.areas.length % COLORS.length][0], rules: "" }] });
-  } }, h("input", { type: "text", id: "new-area", placeholder: "Add a part of your life, like a job, the kids or the house", maxLength: 60, "aria-label": "New area" }), h("button", { type: "submit" }, "Add area")));
-  const done = items.filter((i) => i.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).slice(0, 15);
-  if (done.length) out.push(h("details", {}, h("summary", {}, "Recently finished"), h("ul", { class: "list" }, done.map((it) => itemRow(it, [h("button", { class: "sm", onclick: () => patchItem(it.id, { done: false }) }, "Bring back")])))));
+    const id = newId(); openArea = id;
+    saveProfile({ areas: [...profile.areas, { id, name, color: COLORS[profile.areas.length % COLORS.length][0], rules: "" }] });
+  } }, h("input", { type: "text", id: "new-area", placeholder: "Add a part of your life, like a job, the kids or the house", maxLength: 60, "aria-label": "New area" }), h("button", { type: "submit" }, "Add area"))));
+  const done = items.filter((i) => i.done).sort((x, y) => (y.doneAt || 0) - (x.doneAt || 0)).slice(0, 15);
+  if (done.length) out.push(h("section", {}, h("details", {}, h("summary", {}, "Recently finished"), h("ul", { class: "list" }, done.map((it) => itemRow(it, [h("button", { class: "sm", onclick: () => patchItem(it.id, { done: false }) }, "Bring back")], false))))));
   return out;
 }
 
@@ -525,6 +713,8 @@ function rerender(force) {
   const r = route(), qn = open().filter((i) => i.pile === "queue").length;
   $("tabs").replaceChildren(...TABS.map(([k, n]) => h("a", { href: "#" + k, "aria-current": k === r ? "page" : null }, n, k === "queue" && qn ? h("span", { class: "n" }, String(qn)) : null)));
   if (profile?.name) $("app-name").textContent = profile.name + "'s Chief of Staff";
+  if (r !== "queue") queueSort = null;
+  renderTicker();
   const kids = [];
   if (setupBroken && profile && !profile.setupApplied) kids.push(h("div", { class: "banner bad" }, "Your interview answers could not be read, so the app started with example areas. In the Claude chat, say: \"The setup line in my Chief of Staff app is not valid. Please fix it and publish again.\" Anything you add in the meantime is kept."));
   $("toast").hidden = !notice;
@@ -546,6 +736,15 @@ function rerender(force) {
 for (const type of ["input", "change"]) $("view").addEventListener(type, (e) => { if (e.target.id) edited.add(e.target.id); });
 $("view").addEventListener("focusout", () => setTimeout(() => { if (dirty) rerender(); }, 400));
 window.addEventListener("hashchange", () => { if (notice?.kind !== "bad") notice = null; rerender(true); window.scrollTo(0, 0); });
+// Keyboard: "/" jumps to the capture box; on the Queue screen 1 to 4 sort the item in front of you.
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || "")) return;
+  if (e.key === "/") { e.preventDefault(); $("capture-text").focus(); }
+  else if (queueSort && e.key >= "1" && e.key <= "4") { e.preventDefault(); queueSort(Number(e.key) - 1); }
+});
+const tick = () => { $("clock").textContent = new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) + " " + nowHM(); };
+tick();
+setInterval(() => { tick(); if (route() === "today" && profile) rerender(); }, 60000);
 $("capture").addEventListener("submit", (e) => {
   e.preventDefault();
   const text = $("capture-text").value.trim(); if (!text || !itemsRef) return;

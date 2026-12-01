@@ -29,13 +29,15 @@ You need to be online and signed in to Claude for the app to open.
 
 ## 4. Add your first items
 
-1. Type anything on your mind into the box at the top and press **Add to Queue**. Do this a few times.
-2. Go to the **Queue** screen. For each item, pick one of four piles:
+1. Type anything on your mind into the box at the top and press **Enter**. Do this a few times.
+2. Go to the **Queue** screen. It shows one item at a time. Pick one of four piles (or press 1, 2, 3 or 4 on your keyboard):
    - **Decide**: it needs your decision.
    - **Do**: it is yours to do.
    - **Delegate**: you will hand it to someone.
    - **Waiting**: someone else already has it.
 3. Go to **Today** and pick up to three things that only you can do.
+
+The strip of numbers across the top shows where you stand at any moment: what is waiting to be sorted, what is in each pile, what is overdue and who owes you something. The big word on the Today screen (for example "Sort", "Behind" or "On track") tells you the one thing to do next.
 
 ## 5. Connect your email
 
