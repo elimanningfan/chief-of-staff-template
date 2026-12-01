@@ -61,6 +61,8 @@ section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .muted { color: var(--muted); } .small { font-size: 13px; }
 .banner { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 6px; padding: 10px 14px; }
 .banner.bad { border-left-color: var(--bad); }
+.toast { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.toast .banner { pointer-events: auto; border-color: var(--fg); border-left-width: 4px; }
 ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 ul.list > li { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; display: flex; flex-direction: column; gap: 7px; }
 .line { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
@@ -93,7 +95,8 @@ footer.gutter { color: var(--muted); font-size: 12px; padding-block: 0 28px; }
   </form>
 </div></div>
 <main class="gutter" id="view"></main>
-<footer class="gutter">Chief of Staff template 1.3 · Your items are saved privately to your own Claude account.</footer>
+<div class="toast" id="toast" hidden><div class="gutter" id="toast-body"></div></div>
+<footer class="gutter">Chief of Staff template 1.4 · Your items are saved privately to your own Claude account.</footer>
 
 <script type="module">
 const PILES = [["decide", "Decide"], ["do", "Do"], ["delegate", "Delegate"], ["waiting", "Waiting"]];
@@ -524,7 +527,8 @@ function rerender(force) {
   if (profile?.name) $("app-name").textContent = profile.name + "'s Chief of Staff";
   const kids = [];
   if (setupBroken && profile && !profile.setupApplied) kids.push(h("div", { class: "banner bad" }, "Your interview answers could not be read, so the app started with example areas. In the Claude chat, say: \"The setup line in my Chief of Staff app is not valid. Please fix it and publish again.\" Anything you add in the meantime is kept."));
-  if (notice) kids.push(h("div", { class: "banner" + (notice.kind === "bad" ? " bad" : ""), role: "status" }, h("div", { class: "line" }, h("span", { class: "text" }, notice.text), h("button", { class: "sm", onclick: () => flash("") }, "Dismiss"))));
+  $("toast").hidden = !notice;
+  $("toast-body").replaceChildren(...(notice ? [h("div", { class: "banner" + (notice.kind === "bad" ? " bad" : ""), role: "status" }, h("div", { class: "line" }, h("span", { class: "text" }, notice.text), h("button", { class: "sm", onclick: () => flash("") }, "Dismiss")))] : []));
   if (booting) kids.push(empty("Opening your saved items…"));
   else if (!canSave) kids.push(h("div", { class: "banner bad" }, blockedText));
   else if (!profile) kids.push(empty("Opening your saved items…"));
