@@ -93,7 +93,7 @@ footer.gutter { color: var(--muted); font-size: 12px; padding-block: 0 28px; }
   </form>
 </div></div>
 <main class="gutter" id="view"></main>
-<footer class="gutter">Chief of Staff template 1.0 · Your items are saved privately to your own Claude account.</footer>
+<footer class="gutter">Chief of Staff template 1.1 · Your items are saved privately to your own Claude account.</footer>
 
 <script type="module">
 const PILES = [["decide", "Decide"], ["do", "Do"], ["delegate", "Delegate"], ["waiting", "Waiting"]];
@@ -103,7 +103,7 @@ const TABS = [["today", "Today"], ["queue", "Queue"], ["areas", "Areas"], ["ask"
 const UPDATE_PROMPT = `I want to change my Chief of Staff app. Please follow these rules:
 1. Edit my existing Chief of Staff artifact in place. Do not create a new artifact. My saved items belong to the existing one and would not carry over.
 2. Keep how the app saves data exactly as it is: the same paths and the same field names.
-3. Keep these switched on when you publish: private saving (db and user), asking Claude (sample), and desktop app (desktop).
+3. Keep these switched on when you publish: private saving (db and user), asking Claude (sample), desktop app (desktop), and reading Gmail (the Gmail connector, with only the search_threads tool).
 4. Before you publish, tell me in plain words what will change, and remind me to press "Copy backup" on the Manual screen first.
 
 Here is the change I want:
@@ -136,7 +136,7 @@ const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
 let profile = null, items = [], commits = [];
 let profRef = null, itemsRef = null, commitsRef = null, sample = null, desktop = null;
 let canSave = false, dirty = false, suggestions = {}, askState = { text: "", note: "", busy: false };
-let msg = "", manualDraft = null;
+let msg = "", manualDraft = null, mcp = null, mail = { status: "idle", threads: [] };
 
 function cleanSetup(raw) {
   const s = raw && typeof raw === "object" ? raw : {};
@@ -234,7 +234,7 @@ function viewToday() {
 
 function viewQueue() {
   const q = open().filter((i) => i.pile === "queue").sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-  if (!q.length) return [h("section", {}, h("h2", {}, "Queue"), empty("The Queue is clear. When something lands on you, type it in the box at the top and sort it here later."))];
+  if (!q.length) return [h("section", {}, h("h2", {}, "Queue"), empty("The Queue is clear. When something lands on you, type it in the box at the top and sort it here later.")), mailSection()];
   return [h("section", {},
     h("div", { class: "line" }, h("h2", {}, `${q.length} to sort`),
       sample ? h("button", { class: "sm", id: "suggest-btn", onclick: suggestAll }, "Suggest piles with Claude") : null),
@@ -250,7 +250,42 @@ function viewQueue() {
           h("input", { class: "sm", type: "text", id: "qw-" + it.id, value: it.who || "", placeholder: "Who, if someone else has it", maxLength: 80, "aria-label": "Who", style: "flex: 1 1 150px" })),
         h("div", { class: "row" }, PILES.map(([p, name]) => h("button", { class: "sm pile" + (sug?.pile === p ? " suggested" : ""), style: `--p: var(--${p})`, onclick: () => sort(p) }, name)),
           sug?.why ? h("span", { class: "muted small" }, "Suggested: " + sug.why) : null));
-    })))];
+    }))), mailSection()];
+}
+
+const MAIL_HELP = {
+  server_not_connected: "Gmail is not connected to your Claude account yet. In the Claude app: 1. Open Customize, then Connectors. 2. Find Gmail and press Connect. 3. Sign in to Google and approve. 4. Come back here and press the button again.",
+  needs_reauth: "Your Gmail connection has expired. In the Claude app, open Customize, then Connectors, find Gmail and reconnect it. Then press the button again.",
+  selection_required: "You have more than one Gmail connection. Claude will ask you which one to use. Choose one, then press the button again.",
+  not_in_manifest: "Gmail is not allowed for this app. You can allow it from the app's Permissions menu, then press the button again.",
+  approval_required: "Claude needs your approval to read Gmail. Press the button again and choose Allow.",
+  consent_required: "Claude needs your approval to read Gmail. Press the button again and choose Allow.",
+  blocked_by_policy: "Your organization does not allow this app to read Gmail. Everything else still works.",
+};
+function mailSection() {
+  if (!mcp) return h("section", {}, h("h2", {}, "From your email"), h("p", { class: "muted small" }, "Reading email is not switched on for this copy of the app. Everything else works. To add it, use the update prompt on the Manual screen and ask Claude to switch on reading Gmail."));
+  const have = new Set(items.map((i) => i.threadId).filter(Boolean));
+  const fresh = mail.threads.filter((t) => !have.has(t.id));
+  return h("section", {}, h("h2", {}, "From your email"),
+    h("p", { class: "muted small" }, "Lists unread email from the last 7 days so you can add what matters to the Queue. It only reads. It cannot send, delete or change anything in Gmail."),
+    h("div", { class: "row" }, h("button", { disabled: mail.status === "loading", onclick: checkMail }, mail.status === "loading" ? "Checking…" : mail.status === "ok" ? "Check again" : "Check Gmail"),
+      mail.status === "ok" ? h("span", { class: "muted small" }, "Checked at " + mail.at) : null),
+    mail.status === "error" ? h("div", { class: "banner" }, MAIL_HELP[mail.code] || "Gmail could not be reached just now. Try again in a moment.") : null,
+    mail.status === "ok" && !fresh.length ? empty(mail.threads.length ? "Every unread email here is already in your list." : "No unread email from the last 7 days.") : null,
+    fresh.length ? h("ul", { class: "list" }, fresh.map((t) => h("li", {},
+      h("div", { class: "line" }, h("span", { class: "text" }, h("strong", {}, t.sender || "Unknown sender"), ": " + (t.subject || "(no subject)")),
+        h("button", { class: "sm", onclick: () => addItem({ text: `Email from ${t.sender || "someone"}: ${t.subject || "(no subject)"}`.slice(0, 300), threadId: t.id }) }, "Add to Queue")),
+      t.snippet ? h("div", { class: "meta" }, t.snippet) : null))) : null);
+}
+async function checkMail() {
+  mail = { ...mail, status: "loading" }; rerender(true);
+  try {
+    const r = await mcp.callTool("Gmail", "search_threads", { query: "in:inbox is:unread newer_than:7d -category:promotions -category:social", pageSize: 15, view: "THREAD_VIEW_SUMMARY" });
+    const list = Array.isArray(r?.payload?.threads) ? r.payload.threads : [];
+    const threads = list.filter((t) => typeof t?.id === "string").map((t) => { const m = (Array.isArray(t.messages) && t.messages[0]) || {}; return { id: t.id.slice(0, 80), sender: str(m.sender, 120), subject: str(m.subject, 200), snippet: str(m.snippet, 200) }; });
+    mail = { status: "ok", threads, at: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) };
+  } catch (e) { mail = { status: "error", threads: [], code: e?.code || "upstream_error" }; }
+  rerender(true);
 }
 
 function viewAreas() {
@@ -424,8 +459,8 @@ function drawIcon() {
 let blockedText = "", booting = true, installText = "Checking…", installBtn = null;
 rerender(true);
 const use = (name) => (window.claude?.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null));
-const [db, user, sampleNs, desktopNs] = await Promise.all([use("db"), use("user"), use("sample"), use("desktop")]);
-sample = sampleNs; desktop = desktopNs;
+const [db, user, sampleNs, desktopNs, mcpNs] = await Promise.all([use("db"), use("user"), use("sample"), use("desktop"), use("mcp")]);
+sample = sampleNs; desktop = desktopNs; mcp = mcpNs;
 const uid = user ? await user.id().catch(() => null) : null;
 booting = false;
 

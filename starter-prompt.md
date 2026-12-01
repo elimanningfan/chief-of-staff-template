@@ -30,10 +30,12 @@ If you cannot fetch it, stop and tell me in one sentence what to switch on. Do n
 - saving data that is private to me: `claude.use("db")` and `claude.use("user")`
 - asking Claude questions: `claude.use("sample")`
 - installing as a desktop app: `claude.use("desktop")`
+- reading my email: `claude.use("mcp")` with the Gmail connector, and only its `search_threads` tool (read-only; the app must not be able to send)
 
 **Step 5. Walk me through it** in short numbered steps:
 1. Open the app and check the top right says "Saved".
 2. Go to the Manual screen and press "Install as app". If I do not see that button, use the Share menu, then "Install as app".
 3. Type three things that are on my mind into the box at the top, then sort them on the Queue screen.
+4. On the Queue screen, press "Check Gmail". If Gmail is not connected yet, tell me exactly where to click in Claude to connect it (Customize, then Connectors, then Gmail), then to press the button again.
 
 Finish by telling me: my items are saved privately in my own Claude account; if I ever want the app changed, I should use "Copy update prompt" on the Manual screen and paste it into this same chat.

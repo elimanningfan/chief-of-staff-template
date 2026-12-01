@@ -1,0 +1,69 @@
+# Set up your Chief of Staff
+
+Your Chief of Staff is a small app that keeps track of everything you have to handle. You build it yourself, inside your own Claude account, in about 20 minutes. Nobody else can see what you put in it.
+
+## What you need
+
+- A paid Claude plan (Pro or higher).
+- The Claude desktop app on a Mac or Windows PC, updated to the latest version.
+
+## 1. Build the app
+
+1. Open the Claude desktop app and start a new chat.
+2. Copy the whole starter prompt and paste it into the chat. Press Enter.
+3. Claude asks you five short questions. Answer in your own words. Short answers are fine.
+4. Claude then builds the app. This takes a few minutes. When it finishes, the app opens beside the chat.
+
+If Claude says it cannot fetch a file, click the **+** in the message box, turn on **Web search**, and ask it to try again.
+
+## 2. Check that saving works
+
+Look at the top right of the app. It should say **Saved** with a green dot. If it says anything else, tell Claude in the chat: "The app says it cannot save. Please publish it again with private saving switched on."
+
+## 3. Turn it into a desktop app
+
+1. In the app, go to the **Manual** screen and press **Install as app**. If you do not see that button, open the **Share** menu above the app and choose **Install as app**.
+2. A new Chief of Staff icon appears with your other apps. Open it from there from now on.
+
+You need to be online and signed in to Claude for the app to open.
+
+## 4. Add your first items
+
+1. Type anything on your mind into the box at the top and press **Add to Queue**. Do this a few times.
+2. Go to the **Queue** screen. For each item, pick one of four piles:
+   - **Decide**: it needs your decision.
+   - **Do**: it is yours to do.
+   - **Delegate**: you will hand it to someone.
+   - **Waiting**: someone else already has it.
+3. Go to **Today** and pick up to three things that only you can do.
+
+## 5. Connect your email
+
+1. On the **Queue** screen, press **Check Gmail**.
+2. The first time, Claude asks whether this app may read Gmail. Choose **Allow**.
+3. If the app says Gmail is not connected: in the Claude app, open **Customize**, then **Connectors**, find **Gmail**, press **Connect**, and sign in to Google. Then press **Check Gmail** again.
+4. Press **Add to Queue** next to any email you need to deal with.
+
+The app can only read your email. It cannot send, delete or change anything.
+
+## Keeping your list safe
+
+- Your items are saved in your own Claude account. They are still there after you quit, restart or update the app.
+- For a spare copy, go to **Manual**, press **Copy backup**, and paste it into a note or an email to yourself.
+
+## Changing the app
+
+The app is yours, and you can ask Claude to change it.
+
+1. Go to **Manual** and press **Copy backup** first.
+2. Press **Copy update prompt**.
+3. Paste it into the same Claude chat where you built the app, and finish the last line with what you want changed.
+
+Always change the app in that same chat. If Claude builds a brand-new app instead, the new one starts empty. Your old app and its items are still there, and your backup can put them into the new one.
+
+After any change, Claude may ask you again to allow things like reading Gmail. That is normal.
+
+## Good to know
+
+- Asking questions on the **Ask** screen and "Suggest piles with Claude" use a little of your Claude plan each time.
+- The app does nothing while it is closed. It checks email only when you press the button.
