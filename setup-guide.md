@@ -77,19 +77,22 @@ The app only ever reads from a source. It never sends, posts or changes anything
 
 ## 9. Use the Now screen
 
-Once you have sorted a few things, the app opens on **Now**. It has three parts:
+Once you have sorted a few things, the app opens on **Now**. It tells you what to do and helps you do it.
 
-- **Your next move** at the top left: the one thing to do, why it was chosen, **Done** or **Not today**, and the two things that come after it.
-- **The long game** below it: the two or three things you want to be true a year from now. Add an aim here, then link things to it with the "Long-term aim this serves" menu.
-- **The map**, which fills the rest of the screen. Your next move is in the middle, with everything it is tied to around it: the person involved, the long-term aim it serves, its area and its date. Round the edge are your other long-term aims (top), what comes next (right) and your live numbers (left). Press anything on the map to open it.
+- **Do this now**: the one thing to do next, and why. Press **Done** when it is finished, **Not now** to set it aside for today, or **Help me start** to have Claude write the first step, or a draft message you can copy.
+- **Also worth doing**: things the app noticed for you, each with a button. A meeting coming up (**Get me ready**), a promise that is late (**Draft a nudge**), a number that went up, a point from today's brief, or an aim with no next step. Anything you turn into a task becomes your next move.
+- **The clock**: your day drawn as a clock face, showing the three hours behind you and the nine ahead. Meetings sit on the rim, the glowing slice is your free time, and your next moves sit inside it. Further out are this week's things and your long-term aims, with a line from each thing to the aim it serves. Press anything on the clock to make it your next move.
+
+Your brief runs by itself the first time you open the app each day, once you have used **Brief me** at least once.
 
 Press **Suggest links** and Claude looks for things on your list that help one of your aims. Each suggestion shows as a dotted line with its reason. You choose **Link them** or **Not related** every time.
 
 Claude also looks for links between two things: two you could settle together, one that has to come first, or two that clash. Each shows as a card with its reason. Choose **Keep this link** or **Not related**. A link you keep shows as a line on the map, and you can remove it later with **Unlink**.
 
-The switch at the top of the Now screen gives you three ways to look at the same things:
+The switch at the top of the Now screen gives you other ways to look at the same things:
 
-- **Close up**: your next move and what it is tied to. This is the view described above.
+- **Clock**: the view described above.
+- **Close up**: your next move with everything it is tied to, your long-term aims, and the menu for linking a thing to an aim.
 - **Whole map**: every open thing as a dot. Each slice is one of your areas, and closer to the middle means sooner. Solid dots serve a long-term aim and dashed ones serve none. Press a dot to open it, or press a ring with a letter to see everything tied to that person. Drag the slider under the map, or press **Play back**, to watch how your list grew and cleared over time.
 - **List**: the same things as plain rows, grouped by aim. Use the menu on a row to link it to an aim.
 
