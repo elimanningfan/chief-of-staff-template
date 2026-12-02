@@ -238,11 +238,29 @@ footer.gutter { color: var(--muted); font-family: var(--mono); font-size: 11px; 
 .orb .ring { fill: none; stroke: var(--line); }
 .orb line.spoke { stroke-dasharray: 2 5; }
 .orb line.serves { opacity: 0.55; }
+.o-play { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 2px 10px 8px; }
+.o-play input[type="range"] { flex: 1 1 180px; min-width: 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
+.o-play span { flex: 2 1 260px; }
 .orb line.pair { stroke: var(--fg); opacity: 0.75; }
 .orb line.clash { stroke: var(--bad); stroke-width: 1.8; }
 .orb line.who { stroke: var(--fg); stroke-dasharray: 4 4; }
 .orb text.slice { font-family: var(--mono); font-weight: 600; }
 .orb .loose { fill: var(--panel); stroke-width: 1.6; stroke-dasharray: 3 3; }
+/* The visual is the centrepiece: next move and the long game stacked on the left, the map large on the right. */
+.orbit.hero { grid-template-columns: minmax(250px, 0.82fr) minmax(0, 2.2fr); grid-template-areas: "move map" "side map"; grid-template-rows: auto 1fr; }
+.orbit.hero > .o-move { grid-area: move; } .orbit.hero > .o-map { grid-area: map; } .orbit.hero > .o-side { grid-area: side; }
+@media (max-width: 1020px) { .orbit.hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "move" "map" "side"; grid-template-rows: auto; } }
+.orb { max-height: 680px; }
+.orb text { font-size: 13.5px; } .orb text.strong { font-size: 15.5px; } .orb text.elabel { font-size: 12px; }
+.orb .g0 { stop-color: var(--accent); stop-opacity: 0.22; } .orb .g1 { stop-color: var(--accent); stop-opacity: 0; }
+.orb ellipse.rim { stroke-dasharray: 1 9; }
+.orb line.path { stroke: var(--accent); stroke-dasharray: 5 6; opacity: 0.6; }
+.orb .node.dim { opacity: 0.62; } .orb .node.dim:hover, .orb .node.dim:focus-visible { opacity: 1; }
+.orb .num { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; } .orb .num.moved { stroke: var(--warn); }
+.orb text.numv { font-family: var(--body); font-weight: 700; font-size: 14px; stroke: none; font-variant-numeric: tabular-nums; }
+.orb .k-cap text { font-family: var(--display); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .orb .halo { animation: o-pulse 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } }
+@keyframes o-pulse { 0%, 100% { transform: scale(1); opacity: 0.45; } 50% { transform: scale(1.35); opacity: 0.12; } }
 .o-ready { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .o-chip { border-radius: 999px; padding: 5px 13px; font-size: 13px; color: var(--muted); background: var(--panel); }
 .o-chip b { margin-left: 7px; font-weight: 600; }
@@ -310,7 +328,7 @@ footer.gutter { font-size: 12px; }
 </div></div>
 <main class="gutter" id="view"></main>
 <div class="toast" id="toast" hidden><div class="gutter" id="toast-body"></div></div>
-<footer class="gutter">Chief of Staff template 2.9 · Saved privately to your own Claude account · Press <kbd>/</kbd> to capture</footer>
+<footer class="gutter">Chief of Staff template 3.1 · Saved privately to your own Claude account · Press <kbd>/</kbd> to capture</footer>
 
 <script type="module">
 const PILES = [["decide", "Decide"], ["do", "Do"], ["delegate", "Delegate"], ["waiting", "Waiting"]];
@@ -1020,14 +1038,19 @@ const pairIdeas = () => { const have = new Set(pairs().map((x) => pairKey(x.a, x
 const other = (x, id) => (x.a === id ? x.ib : x.ia);
 const pairLabel = (x, id) => (x.kind === "first" && x.b === id ? "comes after" : PAIR[x.kind]);
 const touches = (id) => (x) => x.a === id || x.b === id;
-const focusOn = (id) => { orbitFocus = id; orbitSel = null; if (id) { orbitMode = "close"; try { localStorage.setItem("cos-now-view", "close"); } catch {} } rerender(true); };
+const focusOn = (id) => { orbitFocus = id; orbitSel = null; if (id) { stopPlay(); playAt = null; orbitMode = "close"; try { localStorage.setItem("cos-now-view", "close"); } catch {} } rerender(true); };
 
 function nextMove() {
   const o = sorted(), picked = orbitFocus && o.find((i) => i.id === orbitFocus);
   if (picked) return picked;
-  const rank = (i) => (i.pinned ? 0 : isOver(i.due) ? 1 : i.pile === "decide" || i.pile === "do" ? 2 : 3);
-  return o.filter((i) => !orbitSkip.has(i.id)).sort((a, b) => rank(a) - rank(b) || byDue(a, b))[0] || null;
+  return moveOrder()[0] || null;
 }
+// Everything sorted, in the order the app would have you take it: picked for today, then late, then yours, then the rest.
+function moveOrder() {
+  const rank = (i) => (i.pinned ? 0 : isOver(i.due) ? 1 : i.pile === "decide" || i.pile === "do" ? 2 : 3);
+  return sorted().filter((i) => !orbitSkip.has(i.id)).sort((a, b) => rank(a) - rank(b) || byDue(a, b));
+}
+const upNext = (f, n) => moveOrder().filter((i) => i.id !== f.id).slice(0, n);
 function whyThis(f) {
   if (orbitFocus === f.id) return "You opened this one from the map.";
   if (f.pinned) return "You picked this for today.";
@@ -1063,6 +1086,21 @@ function orbitGraph(f) {
     r.x = 150 * Math.cos(ang); r.y = 135 * Math.sin(ang); nodes.push(r);
     (r.kids || []).forEach((k, j) => { const ka = ang + (j - (r.kids.length - 1) / 2) * 0.44; k.x = 268 * Math.cos(ka); k.y = 236 * Math.sin(ka); nodes.push(k); edges.push({ a: r, b: k, label: k.edge || "", style: "" }); });
   });
+  // Around the edge, the wider picture: other long-term aims above, what comes next on the right, live numbers on the left.
+  const shown = new Set(nodes.map((n) => n.key)), rim = (deg) => ({ x: 372 * Math.cos((deg * Math.PI) / 180), y: 300 * Math.sin((deg * Math.PI) / 180) });
+  const far = aims().filter((x) => !shown.has("a:" + x.id));
+  far.forEach((x, i) => nodes.push({ key: "a:" + x.id, kind: "aim", dim: true, label: short(x.name, 22), size: 10, color: aimColor(x), ...rim(-90 + (i - (far.length - 1) / 2) * Math.min(34, 120 / far.length)) }));
+  let prev = focus;
+  upNext(f, 6).filter((i) => !shown.has("i:" + i.id)).slice(0, 3).forEach((i, k) => {
+    const n = { key: "i:" + i.id, kind: "task", item: i, label: short(i.text, 22), size: 8, ...rim(18 + k * 27) };
+    if (k === 0) nodes.push({ key: "cap:next", kind: "cap", label: "up next", x: n.x, y: n.y - 44, size: 0 });
+    nodes.push(n); edges.push({ a: prev, b: n, label: "", style: "path" }); prev = n;
+  });
+  sources.signals.map((s) => ({ s, rec: profile.signals?.[s.label] })).filter((x) => x.rec && x.rec.v != null).slice(0, 4).forEach(({ s, rec }, k) => {
+    const n = { key: "n:" + s.label, kind: "num", label: s.label, value: showSig(s, rec.v), moved: rec.prev != null && rec.prev !== rec.v, size: 13, ...rim(162 - k * 24) };
+    if (k === 0) nodes.push({ key: "cap:num", kind: "cap", label: "your numbers", x: n.x, y: n.y - 44, size: 0 });
+    nodes.push(n);
+  });
   return { nodes, edges };
 }
 
@@ -1071,6 +1109,7 @@ function orbitSvg(g) {
   const press = (n) => () => {
     if (n.kind === "task") return focusOn(n.item.id);
     if (n.kind === "area") { openArea = n.areaId; return go("areas"); }
+    if (n.kind === "num") return go("today");
     if (n.kind === "none") { orbitSel = null; rerender(true); return (document.querySelector(".o-aim") || $("aim-new"))?.focus(); }
     orbitSel = orbitSel === n.key ? null : n.key; rerender(true);
   };
@@ -1081,16 +1120,20 @@ function orbitSvg(g) {
     : n.kind === "area" ? [sv("rect", { x: n.x - n.size, y: n.y - n.size, width: n.size * 2, height: n.size * 2, rx: 3, style: `fill: ${fill(n)}` })]
     : n.kind === "src" ? [sv("rect", { x: n.x - n.size, y: n.y - n.size, width: n.size * 2, height: n.size * 2, rx: 3, class: "src" })]
     : n.kind === "promise" ? [sv("circle", { cx: n.x, cy: n.y, r: n.size, class: "promise" })]
+    : n.kind === "num" ? [sv("rect", { x: n.x - 24, y: n.y - 13, width: 48, height: 26, rx: 9, class: "num" + (n.moved ? " moved" : "") }), sv("text", { x: n.x, y: n.y + 5, class: "numv" }, n.value)]
+    : n.kind === "cap" ? []
     : [sv("circle", { cx: n.x, cy: n.y, r: n.size, style: `fill: ${fill(n)}` })];
-  const can = (n) => ["task", "person", "aim", "none", "area"].includes(n.kind);
+  const can = (n) => ["task", "person", "aim", "none", "area", "num"].includes(n.kind);
   const ex = Math.max(210, ...g.nodes.map((n) => Math.abs(n.x) + 95)), ey = Math.max(170, ...g.nodes.map((n) => Math.abs(n.y) + 52));
   const up = (n) => n.y < -20, big = (n) => n.kind === "aim" || n.kind === "focus";
   return sv("svg", { class: "orb", viewBox: `${-ex} ${-ey} ${ex * 2} ${ey * 2}`, role: "group", "aria-label": "Your next move and everything it is tied to" },
+    sv("defs", {}, sv("radialGradient", { id: "o-glow" }, sv("stop", { offset: "0", class: "g0" }), sv("stop", { offset: "1", class: "g1" }))),
+    sv("circle", { r: 190, fill: "url(#o-glow)" }), sv("ellipse", { rx: 372, ry: 300, class: "rim" }),
     sv("ellipse", { rx: 150, ry: 135 }), sv("ellipse", { rx: 268, ry: 236, "stroke-dasharray": "2 7" }),
     g.edges.map((e) => [sv("line", { x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y, class: e.style || null }),
       e.label ? sv("text", { x: (e.a.x + e.b.x) / 2, y: (e.a.y + e.b.y) / 2 - 5, class: "elabel " + (e.style || "") }, e.label) : null]),
-    g.nodes.map((n) => sv("g", { class: "node k-" + n.kind + (orbitSel === n.key ? " sel" : ""), ...(can(n) ? { role: "button", tabindex: "0", "aria-label": (n.kind === "task" ? "Open: " : n.kind === "person" ? "Person: " : n.kind === "aim" ? "Long-term aim: " : n.kind === "area" ? "Area: " : "") + n.label, onclick: press(n), onkeydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); press(n)(); } } } : {}) },
-      shape(n), sv("text", { x: n.x, y: up(n) ? n.y - n.size - (n.kind === "aim" ? 16 : 9) : n.y + n.size + (big(n) ? 26 : 17), class: big(n) ? "strong" : null }, n.label))));
+    g.nodes.map((n) => sv("g", { class: "node k-" + n.kind + (n.dim ? " dim" : "") + (orbitSel === n.key ? " sel" : ""), ...(can(n) ? { role: "button", tabindex: "0", "aria-label": (n.kind === "task" ? "Open: " : n.kind === "person" ? "Person: " : n.kind === "aim" ? "Long-term aim: " : n.kind === "area" ? "Area: " : n.kind === "num" ? `Number, ${n.value}: ` : "") + n.label, onclick: press(n), onkeydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); press(n)(); } } } : {}) },
+      shape(n), sv("text", { x: n.x, y: up(n) ? n.y - n.size - (n.kind === "aim" ? 16 : 9) : n.y + n.size + (big(n) ? 26 : 17), class: n.kind === "cap" ? "elabel" : big(n) && !n.dim ? "strong" : null }, n.label))));
 }
 
 function movePanel(f) {
@@ -1100,7 +1143,7 @@ function movePanel(f) {
       h("p", { class: "muted" }, q ? `${q} new thing${q === 1 ? " is" : "s are"} waiting. Once sorted, the most important one shows up here.` : orbitSkip.size ? "You set the rest aside for today." : "Type the next thing on your mind into the box above."),
       q ? h("div", {}, h("button", { class: "primary", onclick: () => go("queue") }, "Sort the Queue")) : orbitSkip.size ? h("div", {}, h("button", { onclick: () => { orbitSkip.clear(); rerender(true); } }, "Bring them back")) : null);
   }
-  const chase = f.pile === "waiting" || f.pile === "delegate", idea = !aim(f.aimId) && liveIdeas().find((x) => x.itemId === f.id), mine = pairs().filter(touches(f.id)), maybe = pairIdeas().find(touches(f.id));
+  const chase = f.pile === "waiting" || f.pile === "delegate", idea = !aim(f.aimId) && liveIdeas().find((x) => x.itemId === f.id), mine = pairs().filter(touches(f.id)), maybe = pairIdeas().find(touches(f.id)), after = upNext(f, 2);
   return h("section", { class: "o-move" }, h("div", { class: "o-kicker" }, chase ? "Your next move: chase this" : "Your next move"), h("p", { class: "o-title" }, f.text),
     h("div", { class: "row" }, pileChip(f.pile), areaChip(f.areaId), dueChip(f.due), f.who ? h("span", { class: "chip" }, f.who) : null),
     h("p", { class: "muted small" }, whyThis(f)),
@@ -1113,7 +1156,9 @@ function movePanel(f) {
     mine.length ? h("div", { class: "o-field" }, h("span", { class: "muted small" }, "Linked to"), h("ul", { class: "list" }, mine.map((x) => h("li", {}, h("div", { class: "line" },
       h("span", { class: "text small" }, h("span", { class: "o-k" }, pairLabel(x, f.id).replace(/^./, (c) => c.toUpperCase()) + ": "), h("button", { class: "linkish", onclick: () => focusOn(other(x, f.id).id) }, other(x, f.id).text)),
       h("button", { class: "sm", onclick: () => saveProfile({ pairs: (profile.pairs || []).filter((y) => pairKey(y.a, y.b) !== pairKey(x.a, x.b)) }) }, "Unlink")))))) : null,
-    maybe ? pairCard(maybe) : null);
+    maybe ? pairCard(maybe) : null,
+    after.length ? h("div", { class: "o-field" }, h("span", { class: "muted small" }, "After this"), h("ul", { class: "list" }, after.map((i) => h("li", {}, h("div", { class: "line" },
+      h("span", { class: "text small" }, h("span", { class: "o-dot", style: `background: ${area(i.areaId) ? `var(--${area(i.areaId).color})` : "var(--muted)"}` }), h("button", { class: "linkish", onclick: () => focusOn(i.id) }, i.text)), dueChip(i.due)))))) : null);
 }
 
 function ideaCard(x) {
@@ -1186,19 +1231,58 @@ function aimPanel(a) {
 // by area (the slices) and by how soon (the rings); List is the same set as plain rows, grouped by aim.
 let orbitMode = "close";
 try { const m = localStorage.getItem("cos-now-view"); if (["close", "map", "list"].includes(m)) orbitMode = m; } catch {}
-const setMode = (m) => { orbitMode = m; orbitSel = null; try { localStorage.setItem("cos-now-view", m); } catch {} rerender(true); };
+const setMode = (m) => { stopPlay(); playAt = null; orbitMode = m; orbitSel = null; try { localStorage.setItem("cos-now-view", m); } catch {} rerender(true); };
 const many = (n, one, more) => `${n} ${n === 1 ? one : more || one + "s"}`;
 const RINGS = [[50, "today"], [118, "this week"], [188, "this month"], [258, "later, or no date"]];
-function ringOf(i) {
-  if (i.pinned || (i.due && i.due <= today())) return 0;
+function ringOf(i, t) {
+  const day = t ? dayKey(t) : today();
+  if ((!t && i.pinned) || (i.due && i.due <= day)) return 0;
   if (!i.due) return 3;
-  const d = daysBetween(startOfToday(), new Date(i.due + "T00:00").getTime());
+  const d = daysBetween(new Date(day + "T00:00").getTime(), new Date(i.due + "T00:00").getTime());
   return d <= 7 ? 1 : d <= 31 ? 2 : 3;
 }
 const peopleOf = (o) => { const m = new Map(); for (const i of o) if (i.who && i.who.trim()) { const k = i.who.trim().toLowerCase(); if (!m.has(k)) m.set(k, { name: i.who.trim(), items: [] }); m.get(k).items.push(i); } return m; };
 
-function mapGraph(f) {
-  const o = sorted(), hasAims = aims().length > 0, nodes = [], edges = [], at = new Map();
+// Playback: the same map at an earlier moment, rebuilt from when each thing was added and finished.
+// Things sit where they are filed today; the app does not keep a history of old dates or piles.
+let playAt = null, playTimer = null;
+const PLAY_STEPS = 60;
+const playItems = () => items.filter((i) => i.pile !== "queue" && i.createdAt && (!i.done || i.doneAt));
+const playStart = () => { const all = playItems(); return all.length ? Math.max(Math.min(...all.map((i) => i.createdAt)), Date.now() - 90 * 86400000) : Date.now(); };
+const openAt = (t) => playItems().filter((i) => i.createdAt <= t && (!i.done || i.doneAt > t));
+function stopPlay() { clearInterval(playTimer); playTimer = null; }
+function playLabel() {
+  if (playAt == null) return `Now: ${many(sorted().length, "thing")} open.`;
+  const d = new Date(playAt), all = playItems(), added = all.filter((i) => i.createdAt > playAt).length, closed = all.filter((i) => i.done && i.createdAt <= playAt && i.doneAt > playAt).length;
+  const when = d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + (Date.now() - playStart() < 3 * 86400000 ? ", " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "");
+  return `${when}: ${many(openAt(playAt).length, "thing")} open. Since then you added ${added} and closed ${closed}.`;
+}
+function setPlay(k) {
+  const s = playStart(); playAt = k >= PLAY_STEPS ? null : s + ((Date.now() - s) * k) / PLAY_STEPS;
+  const box = $("o-mapbox"), label = $("o-playlabel"), range = $("o-play"), btn = $("o-playbtn");
+  if (box) box.replaceChildren(mapSvg(mapGraph(nextMove(), playAt)));
+  if (label) label.textContent = playLabel();
+  if (range && +range.value !== k) range.value = k;
+  if (btn) btn.textContent = playTimer ? "Pause" : "Play back";
+}
+function togglePlay() {
+  if (playTimer) { stopPlay(); return setPlay(+($("o-play")?.value ?? PLAY_STEPS)); }
+  let k = 0;
+  playTimer = setInterval(() => { if (!$("o-play")) return stopPlay(); k++; if (k >= PLAY_STEPS) stopPlay(); setPlay(k); }, 170);
+  setPlay(0);
+}
+function playBar() {
+  const span = Date.now() - playStart();
+  if (playItems().length < 2 || span < 600000) return h("p", { class: "muted small o-legend" }, "Playback appears here once your list has a little history.");
+  const k = playAt == null ? PLAY_STEPS : Math.max(0, Math.min(PLAY_STEPS - 1, Math.round(((playAt - playStart()) / span) * PLAY_STEPS)));
+  return h("div", { class: "o-play" }, h("button", { class: "sm", id: "o-playbtn", onclick: togglePlay }, playTimer ? "Pause" : "Play back"),
+    h("input", { type: "range", id: "o-play", min: "0", max: String(PLAY_STEPS), step: "1", value: String(k), "aria-label": "Move the map back in time", oninput: (e) => { stopPlay(); setPlay(+e.target.value); } }),
+    h("span", { class: "muted small", id: "o-playlabel", "aria-live": "polite" }, playLabel()));
+}
+
+function mapGraph(f, t) {
+  if (t) f = null;
+  const o = t ? openAt(t) : sorted(), hasAims = aims().length > 0, nodes = [], edges = [], at = new Map();
   const slices = profile.areas.map((a) => ({ id: a.id, name: a.name, color: `var(--${a.color})` }));
   if (!slices.length || o.some((i) => !area(i.areaId))) slices.push({ id: "", name: "No area", color: "var(--muted)" });
   const span = (2 * Math.PI) / slices.length;
@@ -1206,7 +1290,7 @@ function mapGraph(f) {
     s.a0 = -Math.PI / 2 + si * span; s.mid = s.a0 + span / 2;
     const mine = o.filter((i) => (area(i.areaId)?.id || "") === s.id);
     RINGS.forEach(([r], ri) => {
-      const cell = mine.filter((i) => ringOf(i) === ri).sort(byDue), edge = Math.min(0.2, span * 0.14), room = span - edge * 2;
+      const cell = mine.filter((i) => ringOf(i, t) === ri).sort(byDue), edge = Math.min(0.2, span * 0.14), room = span - edge * 2;
       const rows = Math.min(4, Math.ceil(cell.length / Math.max(1, Math.floor((room * r) / 24)))) || 1, cols = Math.ceil(cell.length / rows);
       cell.forEach((i, j) => {
         const ang = s.a0 + edge + ((Math.floor(j / rows) + 0.5) / cols) * room, rad = r + ((j % rows) - (rows - 1) / 2) * 16, me = i.id === f?.id;
@@ -1225,7 +1309,7 @@ function mapGraph(f) {
     const a = A[k], ang = best + j * step, n = { key: "a:" + a.id, kind: "aim", label: short(a.name, 26), size: 13, color: aimColor(a), x: 372 * Math.cos(ang), y: 352 * Math.sin(ang) };
     nodes.push(n);
     for (const i of o) if (i.aimId === a.id) edges.push({ a: at.get(i.id), b: n, style: i.id === f?.id ? "hot" : "serves", color: n.color });
-    for (const x of liveIdeas()) if (x.aimId === a.id && at.get(x.itemId)) edges.push({ a: at.get(x.itemId), b: n, style: "idea" });
+    if (!t) for (const x of liveIdeas()) if (x.aimId === a.id && at.get(x.itemId)) edges.push({ a: at.get(x.itemId), b: n, style: "idea" });
   });
   // Anyone tied to two or more open things gets a ring where those things meet. Their lines stay hidden until the ring is pressed.
   [...peopleOf(o).entries()].filter(([, p]) => p.items.length > 1).sort((p, q) => q[1].items.length - p[1].items.length).slice(0, 6).forEach(([k, p]) => {
@@ -1235,19 +1319,19 @@ function mapGraph(f) {
     const n = { key: "p:" + k, kind: "person", full: p.name, label: short(p.name, 16), size: 12, x, y };
     nodes.push(n); if (orbitSel === n.key) for (const m of ns) edges.push({ a: n, b: m, style: "who" });
   });
-  for (const x of pairs()) edges.push({ a: at.get(x.a), b: at.get(x.b), style: x.kind === "clash" ? "clash" : "pair" });
-  for (const x of pairIdeas()) edges.push({ a: at.get(x.a), b: at.get(x.b), style: "idea" });
+  for (const x of pairs()) if (at.get(x.a) && at.get(x.b)) edges.push({ a: at.get(x.a), b: at.get(x.b), style: x.kind === "clash" ? "clash" : "pair" });
+  if (!t) for (const x of pairIdeas()) edges.push({ a: at.get(x.a), b: at.get(x.b), style: "idea" });
   return { nodes, edges, slices };
 }
 
 function mapSvg(g) {
-  const press = (n) => () => { if (n.kind === "task" || n.kind === "focus") return focusOn(n.item.id); orbitSel = orbitSel === n.key ? null : n.key; rerender(true); };
+  const press = (n) => () => { if (n.item?.done) { stopPlay(); return flash(`You closed "${short(n.item.text, 50)}" on ${niceDate(dayKey(n.item.doneAt))}.`); } if (n.kind === "task" || n.kind === "focus") return focusOn(n.item.id); orbitSel = orbitSel === n.key ? null : n.key; rerender(true); };
   const shape = (n) => n.kind === "focus" ? [sv("circle", { cx: n.x, cy: n.y, r: n.size + 8, class: "halo" }), sv("circle", { cx: n.x, cy: n.y, r: n.size, class: "core" })]
     : n.kind === "person" ? [sv("circle", { cx: n.x, cy: n.y, r: n.size, class: "who" }), sv("text", { x: n.x, y: n.y + 4.5, class: "initial" }, n.label.slice(0, 1).toUpperCase())]
     : n.kind === "aim" ? [sv("circle", { cx: n.x, cy: n.y, r: n.size + 7, style: `fill: ${n.color}; opacity: 0.18` }), sv("circle", { cx: n.x, cy: n.y, r: n.size, style: `fill: ${n.color}` })]
     : n.loose ? [sv("circle", { cx: n.x, cy: n.y, r: n.size - 1, class: "loose", style: `stroke: ${n.color}` })]
     : [sv("circle", { cx: n.x, cy: n.y, r: n.size, style: `fill: ${n.color}` })];
-  const name = (n) => (n.kind === "aim" ? "Long-term aim: " + n.label : n.kind === "person" ? "Person: " + n.full : (n.kind === "focus" ? "Your next move: " : "Open: ") + n.item.text);
+  const name = (n) => (n.kind === "aim" ? "Long-term aim: " + n.label : n.kind === "person" ? "Person: " + n.full : (n.kind === "focus" ? "Your next move: " : n.item.done ? "Closed since then: " : "Open: ") + n.item.text);
   const label = (n) => n.kind === "task" ? null : sv("text", { x: n.x, y: n.y < -20 ? n.y - n.size - (n.kind === "person" ? 7 : 13) : n.y + n.size + (n.kind === "person" ? 15 : 22), class: n.kind === "person" ? null : "strong" }, n.label);
   const R = RINGS.map(([r]) => r + 34), out = R[R.length - 1];
   return sv("svg", { class: "orb whole", viewBox: "-480 -412 960 824", role: "group", "aria-label": "Everything open, by area and by how soon" },
@@ -1302,17 +1386,16 @@ function readyStrip() {
 }
 
 function viewNow() {
-  const f = nextMove(), any = sorted().length > 0, g = !any || orbitMode === "list" ? null : orbitMode === "map" ? mapGraph(f) : f ? orbitGraph(f) : null;
+  const f = nextMove(), any = sorted().length > 0, g = !any || orbitMode === "list" ? null : orbitMode === "map" ? mapGraph(f, playAt) : f ? orbitGraph(f) : null;
   const person = orbitSel?.startsWith("p:") && g?.nodes.find((n) => n.key === orbitSel), picked = orbitSel?.startsWith("a:") && aim(orbitSel.slice(2));
   const side = person ? personPanel(person.full) : picked ? aimPanel(picked) : aimsPanel(f);
   if (orbitMode === "list") return [driveNudge(), modeBar(), h("div", { class: "orbit two" }, listPanel(), side), readyStrip()];
-  if (orbitMode === "map" && any) return [driveNudge(), modeBar(), h("div", { class: "orbit two" },
-    h("section", { class: "o-map" }, mapSvg(g), h("p", { class: "muted small o-legend" }, "Hover over a dot to read it and press it to open it. Solid dots serve a long-term aim, dashed ones serve none. Press a ring with a letter to see everything tied to that person. Pale lines join things you linked, red ones clash, and dotted amber lines are links Claude suggested.")),
-    h("div", { class: "col" }, mapPanel(), side)), readyStrip()];
-  return [driveNudge(), modeBar(), h("div", { class: "orbit" }, movePanel(f),
+  const hero = (lead, visual) => [driveNudge(), modeBar(), h("div", { class: "orbit hero" }, lead, visual, h("div", { class: "o-side col" }, side)), readyStrip()];
+  if (orbitMode === "map" && any) return hero(mapPanel(),
+    h("section", { class: "o-map" }, h("div", { id: "o-mapbox" }, mapSvg(g)), playBar(), h("p", { class: "muted small o-legend" }, "Hover over a dot to read it and press it to open it. Solid dots serve a long-term aim, dashed ones serve none. Press a ring with a letter to see everything tied to that person. Pale lines join things you linked, red ones clash, and dotted amber lines are links Claude suggested.")));
+  return hero(movePanel(f),
     h("section", { class: "o-map" }, g ? orbitSvg(g) : empty("Your map appears here once something is sorted into a pile."),
-      g ? h("p", { class: "muted small o-legend" }, "Press a dot to open it. Round dots are things to do, rings are people, squares are areas and dates, and the glowing dot is a long-term aim.") : null),
-    side), readyStrip()];
+      g ? h("p", { class: "muted small o-legend" }, "Your next move is in the middle, with everything it is tied to around it. Round the edge: your other long-term aims above, what comes next on the right, and your live numbers on the left. Press anything to open it.") : null));
 }
 
 function viewAsk() {

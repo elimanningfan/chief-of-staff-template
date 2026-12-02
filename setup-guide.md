@@ -77,9 +77,9 @@ The app only ever reads from a source. It never sends, posts or changes anything
 
 Once you have sorted a few things, the app opens on **Now**. It has three parts:
 
-- **Your next move** on the left: the one thing to do, why it was chosen, and **Done** or **Not today**.
-- **The map** in the middle: your next move with everything it is tied to around it, such as the person involved, the long-term aim it serves, its area and its date. Press any dot to open it.
-- **The long game** on the right: the two or three things you want to be true a year from now. Add an aim here, then link things to it with the "Long-term aim this serves" menu.
+- **Your next move** at the top left: the one thing to do, why it was chosen, **Done** or **Not today**, and the two things that come after it.
+- **The long game** below it: the two or three things you want to be true a year from now. Add an aim here, then link things to it with the "Long-term aim this serves" menu.
+- **The map**, which fills the rest of the screen. Your next move is in the middle, with everything it is tied to around it: the person involved, the long-term aim it serves, its area and its date. Round the edge are your other long-term aims (top), what comes next (right) and your live numbers (left). Press anything on the map to open it.
 
 Press **Suggest links** and Claude looks for things on your list that help one of your aims. Each suggestion shows as a dotted line with its reason. You choose **Link them** or **Not related** every time.
 
@@ -88,7 +88,7 @@ Claude also looks for links between two things: two you could settle together, o
 The switch at the top of the Now screen gives you three ways to look at the same things:
 
 - **Close up**: your next move and what it is tied to. This is the view described above.
-- **Whole map**: every open thing as a dot. Each slice is one of your areas, and closer to the middle means sooner. Solid dots serve a long-term aim and dashed ones serve none. Press a dot to open it, or press a ring with a letter to see everything tied to that person.
+- **Whole map**: every open thing as a dot. Each slice is one of your areas, and closer to the middle means sooner. Solid dots serve a long-term aim and dashed ones serve none. Press a dot to open it, or press a ring with a letter to see everything tied to that person. Drag the slider under the map, or press **Play back**, to watch how your list grew and cleared over time.
 - **List**: the same things as plain rows, grouped by aim. Use the menu on a row to link it to an aim.
 
 The row at the bottom shows each area of your life as **Go** or **Hold**. Hold means something there is late.
