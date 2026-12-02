@@ -36,9 +36,9 @@ You need to be online and signed in to Claude for the app to open.
    - **Do**: it is yours to do.
    - **Delegate**: you will hand it to someone.
    - **Waiting**: someone else already has it.
-3. Go to **Today** and pick up to three things that only you can do.
+3. Go to **Today** and, under **now**, pick up to three things that only you can do today.
 
-The strip of numbers across the top shows where you stand at any moment: what is waiting to be sorted, what is in each pile, what is overdue and who owes you something. The big word on the Today screen (for example "Sort", "Behind" or "On track") tells you the one thing to do next.
+The top of the **Today** screen tells you in one sentence where you stand (for example "Behind" or "On track"), with a button for the one thing to do about it. Below that, your day runs in time order: what is behind you, what to do now, each meeting, and what is due or late.
 
 ## 5. Connect your email
 
@@ -64,14 +64,22 @@ On the **Today** screen, press **Brief me**. Claude reads across your list, your
 
 ## 8. Add the places your work lives
 
-The app gets more useful with every source it can read. A source is any tool you have connected to Claude: a calendar, Slack, a Google Sheet, HubSpot, Google Analytics, Search Console and many more.
+The app gets more useful with every source it can read. A source is any tool you have connected to Claude: a calendar, Slack, a Google Sheet, HubSpot, Google Analytics, Search Console and many more. Everything about sources is on the **Sources** screen.
 
-1. In the Claude app, open **Customize**, then **Connectors**, and connect the tool. You only do this once per tool.
-2. In your Chief of Staff, go to **Manual**, find **Sources**, and press **Copy add-a-source prompt**.
-3. Paste it into the Claude chat where you built the app, and type the name of the tool on the last line.
-4. Claude wires it in and tells you what the app can now see. New numbers appear in the strip at the top, and your brief starts using the new source.
+To add one:
 
-If you add a calendar, the app also shows today's meetings in **Your day** on the Today screen, and the Now screen tells you how long you are free before the next one.
+1. On **Sources**, under **Add a place your work lives**, pick the tool, or type its name.
+2. Follow the steps it shows: connect the tool in the Claude app (**Customize**, then **Connectors**), press **Copy backup** on Manual, then press the copy button and paste the prompt into the Claude chat where you made the app.
+3. Claude wires it in and tells you what the app can now see. Close and reopen the app, and the new source shows up on Sources.
+
+On the same screen you can:
+
+- **See how each source is doing.** Each one says whether it is working and when it was last read, what the app makes from it and where that shows. Press **Test it** to check one, or **Allow** if Claude has not been allowed to read it yet.
+- **List your email addresses.** Each address that arrives in the Gmail account connected to Claude gets its own unread number and its own filter on the Queue screen. Claude connects one Gmail account at a time, so an address in a different account is not read.
+- **Make your own numbers**, like unread mail from one company, without asking Claude.
+- **Pause** a source or a number without removing it.
+
+If you add a calendar, today's meetings go in the timeline on the Today screen, each with **Get me ready**, and onto the rim of the clock on Now. Under the clock, **What is feeding the clock** shows every source that feeds it and when each was last read.
 
 The app only ever reads from a source. It never sends, posts or changes anything there.
 
@@ -100,13 +108,14 @@ The row at the bottom shows each area of your life as **Go** or **Hold**. Hold m
 
 ## Finding your way around
 
-- **Now**: your next move, the map of what it touches, and your long-term aims.
-- **Today**: the one thing to do next, your brief, your three for the day, and who owes you what.
-- **Queue**: sort new things one at a time.
-- **Areas**: every part of your life with a count in each pile.
-- **Big picture**: the next 14 days, the people involved, what has been sitting longest, and where your load is.
+- **Now**: what to do next and the actions the app found for you, beside a clock of your day.
+- **Today**: your day in time order, with a button on every line: what to do now, each meeting, what is due, and promises that are late.
+- **Queue**: new things waiting to be sorted, one at a time.
+- **Areas**: each part of your life as a lane: whether it is clear to go or on hold, a two-week strip of what is due, and its next move. Press one to work inside it: add to it, get a brief on it, tie numbers to it, and write down how you handle it.
+- **Big picture**: the next two weeks day by day, the people you are waiting on (with a nudge for each), and what has been sitting longest.
 - **Ask**: plain questions about your list and your sources.
-- **Manual**: your preferences, protected time, sources, backup and how to change the app.
+- **Sources**: where the app reads from, your email addresses, the numbers you watch, and adding a new source.
+- **Manual**: your preferences, protected time, backup and how to change the app.
 
 ## Keeping your list safe
 
