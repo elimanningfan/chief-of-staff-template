@@ -11,7 +11,7 @@ Your Chief of Staff is a small app that keeps track of everything you have to ha
 
 1. Open the Claude desktop app and start a new chat.
 2. Copy the whole starter prompt and paste it into the chat. Press Enter.
-3. Claude asks you six short questions. Answer in your own words. Short answers are fine.
+3. Claude asks you seven short questions. Answer in your own words. Short answers are fine.
 4. Claude then builds the app. This takes a few minutes. When it finishes, the app opens beside the chat.
 
 If Claude says it cannot download a file, do what it tells you to switch on, then say "please try again". If it does not say, click the **+** in the message box and turn on **Web search**.
@@ -72,8 +72,21 @@ The app gets more useful with every source it can read. A source is any tool you
 
 The app only ever reads from a source. It never sends, posts or changes anything there.
 
+## 9. Use the Now screen
+
+Once you have sorted a few things, the app opens on **Now**. It has three parts:
+
+- **Your next move** on the left: the one thing to do, why it was chosen, and **Done** or **Not today**.
+- **The map** in the middle: your next move with everything it is tied to around it, such as the person involved, the long-term aim it serves, its area and its date. Press any dot to open it.
+- **The long game** on the right: the two or three things you want to be true a year from now. Add an aim here, then link things to it with the "Long-term aim this serves" menu.
+
+Press **Suggest links** and Claude looks for things on your list that help one of your aims. Each suggestion shows as a dotted line with its reason. You choose **Link them** or **Not related** every time.
+
+The row at the bottom shows each area of your life as **Go** or **Hold**. Hold means something there is late.
+
 ## Finding your way around
 
+- **Now**: your next move, the map of what it touches, and your long-term aims.
 - **Today**: the one thing to do next, your brief, your three for the day, and who owes you what.
 - **Queue**: sort new things one at a time.
 - **Areas**: every part of your life with a count in each pile.
