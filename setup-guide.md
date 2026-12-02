@@ -83,6 +83,8 @@ Once you have sorted a few things, the app opens on **Now**. It has three parts:
 
 Press **Suggest links** and Claude looks for things on your list that help one of your aims. Each suggestion shows as a dotted line with its reason. You choose **Link them** or **Not related** every time.
 
+Claude also looks for links between two things: two you could settle together, one that has to come first, or two that clash. Each shows as a card with its reason. Choose **Keep this link** or **Not related**. A link you keep shows as a line on the map, and you can remove it later with **Unlink**.
+
 The switch at the top of the Now screen gives you three ways to look at the same things:
 
 - **Close up**: your next move and what it is tied to. This is the view described above.
