@@ -39,7 +39,7 @@ If you cannot download it, stop and tell me in one sentence what to switch on. D
 In plain words: private saving, asking Claude, desktop app, read-only Gmail search, and creating backup files in my Google Drive. Do not add any other Gmail or Drive tool; the app must not be able to send email, or to read, change or delete my Drive files.
 
 **Step 5. Walk me through it** in short numbered steps:
-1. Open the app and check the top right says "Saved".
+1. Open the app and check the top right says "Saved". If a box appears saying "This artifact uses connectors", tell me it is Claude asking before the app can read Gmail or save to Google Drive, and that I should choose Allow.
 2. Go to the Manual screen and press "Install as app". If I do not see that button, use the Share menu, then "Install as app".
 3. Type three things that are on my mind into the box at the top, then sort them on the Queue screen. After that the app opens on the Now screen, which shows my next move and what it is tied to.
 4. On the Queue screen, press "Check Gmail" and choose Allow. If Gmail is not connected yet, tell me exactly where to click in Claude to connect it (Customize, then Connectors, then Gmail), then to press the button again.

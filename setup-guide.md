@@ -13,6 +13,7 @@ Your Chief of Staff is a small app that keeps track of everything you have to ha
 2. Copy the whole starter prompt and paste it into the chat. Press Enter.
 3. Claude asks you seven short questions. Answer in your own words. Short answers are fine.
 4. Claude then builds the app. This takes a few minutes. When it finishes, the app opens beside the chat.
+5. The first time the app opens, Claude may show a box that says "This artifact uses connectors". It is Claude checking with you before the app can read Gmail or save backups to Google Drive. Choose **Allow**. If you close the box instead, nothing breaks: Claude asks again the first time you press a button that needs it.
 
 If Claude says it cannot download a file, do what it tells you to switch on, then say "please try again". If it does not say, click the **+** in the message box and turn on **Web search**.
 
@@ -81,6 +82,12 @@ Once you have sorted a few things, the app opens on **Now**. It has three parts:
 - **The long game** on the right: the two or three things you want to be true a year from now. Add an aim here, then link things to it with the "Long-term aim this serves" menu.
 
 Press **Suggest links** and Claude looks for things on your list that help one of your aims. Each suggestion shows as a dotted line with its reason. You choose **Link them** or **Not related** every time.
+
+The switch at the top of the Now screen gives you three ways to look at the same things:
+
+- **Close up**: your next move and what it is tied to. This is the view described above.
+- **Whole map**: every open thing as a dot. Each slice is one of your areas, and closer to the middle means sooner. Solid dots serve a long-term aim and dashed ones serve none. Press a dot to open it, or press a ring with a letter to see everything tied to that person.
+- **List**: the same things as plain rows, grouped by aim. Use the menu on a row to link it to an aim.
 
 The row at the bottom shows each area of your life as **Go** or **Hold**. Hold means something there is late.
 

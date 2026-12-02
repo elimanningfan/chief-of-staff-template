@@ -221,6 +221,25 @@ footer.gutter { color: var(--muted); font-family: var(--mono); font-size: 11px; 
 .orb .promise { fill: var(--panel); stroke: var(--waiting); stroke-width: 2; }
 .orb .node[role="button"] { cursor: pointer; outline: none; }
 .orb .node[role="button"]:focus-visible > :first-child, .orb .node.sel > :first-child { stroke: var(--accent); stroke-width: 3; opacity: 1; }
+.orbit.two { grid-template-columns: minmax(0, 2.3fr) minmax(250px, 0.9fr); }
+@media (max-width: 1020px) { .orbit.two { grid-template-columns: minmax(0, 1fr); } }
+.o-seg { display: flex; width: max-content; max-width: 100%; margin-inline: auto; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; background: var(--panel); }
+.o-seg button { border: 0; background: none; border-radius: 999px; padding: 5px 15px; font-size: 13px; color: var(--muted); }
+.o-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.o-tell { display: flex; align-items: baseline; }
+.o-tell .o-dot { flex: none; }
+.orbit.two select.sm { max-width: 170px; }
+.orb.whole { max-height: 720px; }
+.orb.whole text { font-size: 14px; }
+.orb.whole text.strong { font-size: 15.5px; }
+.orb.whole text.elabel { font-size: 12.5px; }
+.orb.whole text.slice { font-size: 13.5px; }
+.orb .ring { fill: none; stroke: var(--line); }
+.orb line.spoke { stroke-dasharray: 2 5; }
+.orb line.serves { opacity: 0.55; }
+.orb line.who { stroke: var(--fg); stroke-dasharray: 4 4; }
+.orb text.slice { font-family: var(--mono); font-weight: 600; }
+.orb .loose { fill: var(--panel); stroke-width: 1.6; stroke-dasharray: 3 3; }
 .o-ready { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .o-chip { border-radius: 999px; padding: 5px 13px; font-size: 13px; color: var(--muted); background: var(--panel); }
 .o-chip b { margin-left: 7px; font-weight: 600; }
@@ -246,7 +265,7 @@ footer.gutter { color: var(--muted); font-family: var(--mono); font-size: 11px; 
 </div></div>
 <main class="gutter" id="view"></main>
 <div class="toast" id="toast" hidden><div class="gutter" id="toast-body"></div></div>
-<footer class="gutter">Chief of Staff template 2.5 · Saved privately to your own Claude account · Press <kbd>/</kbd> to capture</footer>
+<footer class="gutter">Chief of Staff template 2.6 · Saved privately to your own Claude account · Press <kbd>/</kbd> to capture</footer>
 
 <script type="module">
 const PILES = [["decide", "Decide"], ["do", "Do"], ["delegate", "Delegate"], ["waiting", "Waiting"]];
@@ -946,7 +965,7 @@ const sameWho = (a, b) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLo
 const ageDays = (t) => Math.max(0, Math.round((Date.now() - (t || Date.now())) / 86400000));
 const sorted = () => open().filter((i) => i.pile !== "queue");
 const liveIdeas = () => { const o = sorted(); return (profile.linkIdeas || []).filter((x) => aim(x.aimId) && o.some((i) => i.id === x.itemId && !aim(i.aimId))); };
-const focusOn = (id) => { orbitFocus = id; orbitSel = null; rerender(true); };
+const focusOn = (id) => { orbitFocus = id; orbitSel = null; if (id) { orbitMode = "close"; try { localStorage.setItem("cos-now-view", "close"); } catch {} } rerender(true); };
 
 function nextMove() {
   const o = sorted(), picked = orbitFocus && o.find((i) => i.id === orbitFocus);
@@ -1090,6 +1109,117 @@ function aimPanel(a) {
     h("div", {}, h("button", { class: "sm", onclick: () => { orbitSel = null; saveProfile({ aims: aims().filter((x) => x.id !== a.id) }); flash("Aim removed. The things linked to it are still on your list."); } }, "Remove this aim")));
 }
 
+// ---------- now: the whole map and the list ----------
+// The same things three ways. Close up shows one move and what it touches; Whole map shows everything open at once,
+// by area (the slices) and by how soon (the rings); List is the same set as plain rows, grouped by aim.
+let orbitMode = "close";
+try { const m = localStorage.getItem("cos-now-view"); if (["close", "map", "list"].includes(m)) orbitMode = m; } catch {}
+const setMode = (m) => { orbitMode = m; orbitSel = null; try { localStorage.setItem("cos-now-view", m); } catch {} rerender(true); };
+const many = (n, one, more) => `${n} ${n === 1 ? one : more || one + "s"}`;
+const RINGS = [[50, "today"], [118, "this week"], [188, "this month"], [258, "later, or no date"]];
+function ringOf(i) {
+  if (i.pinned || (i.due && i.due <= today())) return 0;
+  if (!i.due) return 3;
+  const d = daysBetween(startOfToday(), new Date(i.due + "T00:00").getTime());
+  return d <= 7 ? 1 : d <= 31 ? 2 : 3;
+}
+const peopleOf = (o) => { const m = new Map(); for (const i of o) if (i.who && i.who.trim()) { const k = i.who.trim().toLowerCase(); if (!m.has(k)) m.set(k, { name: i.who.trim(), items: [] }); m.get(k).items.push(i); } return m; };
+
+function mapGraph(f) {
+  const o = sorted(), hasAims = aims().length > 0, nodes = [], edges = [], at = new Map();
+  const slices = profile.areas.map((a) => ({ id: a.id, name: a.name, color: `var(--${a.color})` }));
+  if (!slices.length || o.some((i) => !area(i.areaId))) slices.push({ id: "", name: "No area", color: "var(--muted)" });
+  const span = (2 * Math.PI) / slices.length;
+  slices.forEach((s, si) => {
+    s.a0 = -Math.PI / 2 + si * span; s.mid = s.a0 + span / 2;
+    const mine = o.filter((i) => (area(i.areaId)?.id || "") === s.id);
+    RINGS.forEach(([r], ri) => {
+      const cell = mine.filter((i) => ringOf(i) === ri).sort(byDue), edge = Math.min(0.2, span * 0.14), room = span - edge * 2;
+      const rows = Math.min(4, Math.ceil(cell.length / Math.max(1, Math.floor((room * r) / 24)))) || 1, cols = Math.ceil(cell.length / rows);
+      cell.forEach((i, j) => {
+        const ang = s.a0 + edge + ((Math.floor(j / rows) + 0.5) / cols) * room, rad = r + ((j % rows) - (rows - 1) / 2) * 16, me = i.id === f?.id;
+        const n = { key: "i:" + i.id, kind: me ? "focus" : "task", item: i, label: short(i.text, 30), size: me ? 10 : 7, x: rad * Math.cos(ang), y: rad * Math.sin(ang), color: s.color, loose: hasAims && !aim(i.aimId) };
+        nodes.push(n); at.set(i.id, n);
+      });
+    });
+  });
+  // Long-term aims sit on the rim, each as near as it can get to the things that serve it.
+  const A = aims(), step = (2 * Math.PI) / Math.max(1, A.length);
+  const want = A.map((a) => { const ns = o.filter((i) => i.aimId === a.id).map((i) => at.get(i.id)).filter(Boolean); return ns.length ? Math.atan2(ns.reduce((t, n) => t + n.y, 0), ns.reduce((t, n) => t + n.x, 0)) : null; });
+  const order = A.map((a, k) => k).sort((p, q) => (want[p] ?? 9) - (want[q] ?? 9)), gap = (p, q) => Math.abs(Math.atan2(Math.sin(p - q), Math.cos(p - q)));
+  let best = 0, bestCost = Infinity;
+  for (let t = 0; t < 36; t++) { const base = -Math.PI + (t * Math.PI) / 18, cost = order.reduce((c, k, j) => c + (want[k] == null ? 0 : gap(want[k], base + j * step)), 0); if (cost < bestCost) { bestCost = cost; best = base; } }
+  order.forEach((k, j) => {
+    const a = A[k], ang = best + j * step, n = { key: "a:" + a.id, kind: "aim", label: short(a.name, 26), size: 13, color: aimColor(a), x: 372 * Math.cos(ang), y: 352 * Math.sin(ang) };
+    nodes.push(n);
+    for (const i of o) if (i.aimId === a.id) edges.push({ a: at.get(i.id), b: n, style: i.id === f?.id ? "hot" : "serves", color: n.color });
+    for (const x of liveIdeas()) if (x.aimId === a.id && at.get(x.itemId)) edges.push({ a: at.get(x.itemId), b: n, style: "idea" });
+  });
+  // Anyone tied to two or more open things gets a ring where those things meet. Their lines stay hidden until the ring is pressed.
+  [...peopleOf(o).entries()].filter(([, p]) => p.items.length > 1).sort((p, q) => q[1].items.length - p[1].items.length).slice(0, 6).forEach(([k, p]) => {
+    const ns = p.items.map((i) => at.get(i.id)), cx = ns.reduce((t, n) => t + n.x, 0) / ns.length, cy = ns.reduce((t, n) => t + n.y, 0) / ns.length;
+    let x = cx, y = cy;
+    for (let t = 1; t < 40 && nodes.some((n) => (n.kind === "focus" ? Math.abs(n.x - x) < 110 && y - n.y > -52 && y - n.y < 44 : Math.hypot(n.x - x, n.y - y) < n.size + 24)); t++) { x = cx + 7 * t * Math.cos(t * 2.4); y = cy + 7 * t * Math.sin(t * 2.4); }
+    const n = { key: "p:" + k, kind: "person", full: p.name, label: short(p.name, 16), size: 12, x, y };
+    nodes.push(n); if (orbitSel === n.key) for (const m of ns) edges.push({ a: n, b: m, style: "who" });
+  });
+  return { nodes, edges, slices };
+}
+
+function mapSvg(g) {
+  const press = (n) => () => { if (n.kind === "task" || n.kind === "focus") return focusOn(n.item.id); orbitSel = orbitSel === n.key ? null : n.key; rerender(true); };
+  const shape = (n) => n.kind === "focus" ? [sv("circle", { cx: n.x, cy: n.y, r: n.size + 8, class: "halo" }), sv("circle", { cx: n.x, cy: n.y, r: n.size, class: "core" })]
+    : n.kind === "person" ? [sv("circle", { cx: n.x, cy: n.y, r: n.size, class: "who" }), sv("text", { x: n.x, y: n.y + 4.5, class: "initial" }, n.label.slice(0, 1).toUpperCase())]
+    : n.kind === "aim" ? [sv("circle", { cx: n.x, cy: n.y, r: n.size + 7, style: `fill: ${n.color}; opacity: 0.18` }), sv("circle", { cx: n.x, cy: n.y, r: n.size, style: `fill: ${n.color}` })]
+    : n.loose ? [sv("circle", { cx: n.x, cy: n.y, r: n.size - 1, class: "loose", style: `stroke: ${n.color}` })]
+    : [sv("circle", { cx: n.x, cy: n.y, r: n.size, style: `fill: ${n.color}` })];
+  const name = (n) => (n.kind === "aim" ? "Long-term aim: " + n.label : n.kind === "person" ? "Person: " + n.full : (n.kind === "focus" ? "Your next move: " : "Open: ") + n.item.text);
+  const label = (n) => n.kind === "task" ? null : sv("text", { x: n.x, y: n.y < -20 ? n.y - n.size - (n.kind === "person" ? 7 : 13) : n.y + n.size + (n.kind === "person" ? 15 : 22), class: n.kind === "person" ? null : "strong" }, n.label);
+  const R = RINGS.map(([r]) => r + 34), out = R[R.length - 1];
+  return sv("svg", { class: "orb whole", viewBox: "-480 -412 960 824", role: "group", "aria-label": "Everything open, by area and by how soon" },
+    R.map((r, k) => sv("circle", { r, class: "ring", "stroke-dasharray": k === R.length - 1 ? "2 7" : null })),
+    g.slices.length > 1 ? g.slices.map((s) => sv("line", { x1: 0, y1: 0, x2: out * Math.cos(s.a0), y2: out * Math.sin(s.a0), class: "spoke" })) : null,
+    g.slices.map((s) => sv("text", { x: (out + 16) * Math.cos(s.mid), y: (out + 16) * Math.sin(s.mid) + 4, class: "slice", style: `fill: ${s.color}` }, short(s.name, 20))),
+    g.edges.map((e) => sv("line", { x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y, class: e.style, style: e.style === "serves" ? `stroke: ${e.color}` : null })),
+    RINGS.map(([r, t], k) => sv("text", { x: 0, y: -R[k] + 15, class: "elabel" }, t)),
+    g.nodes.map((n) => sv("g", { class: "node k-" + n.kind + (orbitSel === n.key ? " sel" : ""), role: "button", tabindex: "0", "aria-label": name(n), onclick: press(n), onkeydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); press(n)(); } } },
+      sv("title", {}, name(n)), shape(n), label(n))));
+}
+
+// What stands out, worked out from the list itself. No guessing and no call to Claude.
+function mapTells() {
+  const o = sorted(), out = [];
+  for (const a of profile.areas) { const late = o.filter((i) => i.areaId === a.id && isOver(i.due)).length; if (late) out.push(["var(--warn)", `${a.name} is on hold: ${many(late, "thing is", "things are")} late.`]); }
+  for (const a of aims()) if (!o.some((i) => i.aimId === a.id)) out.push([aimColor(a), `"${a.name}" has no next step.`]);
+  const ideas = liveIdeas().length, loose = o.filter((i) => !aim(i.aimId)).length, top = [...peopleOf(o).values()].sort((p, q) => q.items.length - p.items.length)[0];
+  if (ideas) out.push(["var(--warn)", `${many(ideas, "suggested link is", "suggested links are")} waiting for your yes or no.`]);
+  if (aims().length && loose) out.push(["var(--muted)", `${many(loose, "thing serves", "things serve")} no long-term aim.`]);
+  if (top && top.items.length > 2) out.push(["var(--fg)", `${top.name} is tied to ${top.items.length} open things.`]);
+  for (const a of profile.areas) if (o.length && !o.some((i) => i.areaId === a.id)) out.push([`var(--${a.color})`, `Nothing is open in ${a.name}.`]);
+  return out.slice(0, 6);
+}
+function mapPanel() {
+  const o = sorted(), tells = mapTells();
+  return h("section", { class: "o-move" }, h("div", { class: "o-kicker" }, "Everything open"),
+    h("p", { class: "o-title" }, [many(o.length, "thing"), aims().length ? many(aims().length, "aim") : null, peopleOf(o).size ? many(peopleOf(o).size, "person", "people") : null].filter(Boolean).join(", ")),
+    h("p", { class: "muted small" }, "Each slice is one of your areas. Closer to the middle means sooner. Lines show what each thing is for and who it involves."),
+    h("h3", {}, "What the map is telling you"),
+    tells.length ? h("ul", { class: "list" }, tells.map(([c, t]) => h("li", {}, h("div", { class: "o-tell" }, h("span", { class: "o-dot", style: `background: ${c}` }), h("span", {}, t))))) : h("p", { class: "muted small" }, "Nothing stands out. Nothing is late and every aim has a next step."),
+    h("div", {}, h("button", { class: "primary", onclick: () => { orbitFocus = null; setMode("close"); } }, "Back to my next move")));
+}
+
+function listPanel() {
+  const o = sorted().sort(byDue), groups = [...aims().map((a) => [a.name, aimColor(a), o.filter((i) => i.aimId === a.id)]), [aims().length ? "Serves no aim" : "Everything open", "var(--muted)", o.filter((i) => !aim(i.aimId))]];
+  return h("section", { class: "panel" }, o.length ? groups.map(([name, color, rows]) => [h("h3", {}, h("span", { class: "o-dot", style: `background: ${color}` }), `${name} (${rows.length})`),
+    rows.length ? h("ul", { class: "list" }, rows.map((i) => h("li", {}, h("div", { class: "line" }, h("span", { class: "text" }, i.text),
+      h("span", { class: "row" }, pileChip(i.pile), areaChip(i.areaId), dueChip(i.due), i.who ? h("span", { class: "chip" }, i.who) : null,
+        aims().length ? h("select", { class: "sm", "aria-label": "Long-term aim this serves", onchange: (e) => { const v = e.target.value; e.target.blur(); patchItem(i.id, { aimId: v }); } }, h("option", { value: "" }, "No aim"), aims().map((a) => h("option", { value: a.id, selected: a.id === i.aimId }, short(a.name, 28)))) : null,
+        h("button", { class: "sm", onclick: () => focusOn(i.id) }, "Open"))))))
+      : h("p", { class: "muted small" }, "Nothing yet. Pick this aim from the menu on any row below to link it.")])
+    : empty("Your list appears here once something is sorted into a pile."));
+}
+const modeBar = () => h("div", { class: "o-seg", role: "group", "aria-label": "How to look at your open things" }, [["close", "Close up"], ["map", "Whole map"], ["list", "List"]].map(([m, t]) => h("button", { "aria-pressed": orbitMode === m ? "true" : "false", onclick: () => setMode(m) }, t)));
+
 function readyStrip() {
   const o = sorted();
   return h("div", { class: "o-ready", role: "group", "aria-label": "Each area: go, or hold if something is late" }, profile.areas.map((a) => { const late = o.filter((i) => i.areaId === a.id && isOver(i.due)).length;
@@ -1097,12 +1227,17 @@ function readyStrip() {
 }
 
 function viewNow() {
-  const f = nextMove(), g = f ? orbitGraph(f) : null;
+  const f = nextMove(), any = sorted().length > 0, g = !any || orbitMode === "list" ? null : orbitMode === "map" ? mapGraph(f) : f ? orbitGraph(f) : null;
   const person = orbitSel?.startsWith("p:") && g?.nodes.find((n) => n.key === orbitSel), picked = orbitSel?.startsWith("a:") && aim(orbitSel.slice(2));
-  return [driveNudge(), h("div", { class: "orbit" }, movePanel(f),
+  const side = person ? personPanel(person.full) : picked ? aimPanel(picked) : aimsPanel(f);
+  if (orbitMode === "list") return [driveNudge(), modeBar(), h("div", { class: "orbit two" }, listPanel(), side), readyStrip()];
+  if (orbitMode === "map" && any) return [driveNudge(), modeBar(), h("div", { class: "orbit two" },
+    h("section", { class: "o-map" }, mapSvg(g), h("p", { class: "muted small o-legend" }, "Hover over a dot to read it and press it to open it. Solid dots serve a long-term aim, dashed ones serve none. Press a ring with a letter to see everything tied to that person. Dotted amber lines are links Claude suggested.")),
+    h("div", { class: "col" }, mapPanel(), side)), readyStrip()];
+  return [driveNudge(), modeBar(), h("div", { class: "orbit" }, movePanel(f),
     h("section", { class: "o-map" }, g ? orbitSvg(g) : empty("Your map appears here once something is sorted into a pile."),
       g ? h("p", { class: "muted small o-legend" }, "Press a dot to open it. Round dots are things to do, rings are people, squares are areas and dates, and the glowing dot is a long-term aim.") : null),
-    person ? personPanel(person.full) : picked ? aimPanel(picked) : aimsPanel(f)), readyStrip()];
+    side), readyStrip()];
 }
 
 function viewAsk() {
