@@ -261,6 +261,7 @@ footer.gutter { color: var(--muted); font-family: var(--mono); font-size: 11px; 
 .orb .k-cap text { font-family: var(--display); font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) { .orb .halo { animation: o-pulse 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } }
 @keyframes o-pulse { 0%, 100% { transform: scale(1); opacity: 0.45; } 50% { transform: scale(1.35); opacity: 0.12; } }
+.o-day { border-left: 2px solid var(--accent); padding-left: 10px; }
 .o-ready { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .o-chip { border-radius: 999px; padding: 5px 13px; font-size: 13px; color: var(--muted); background: var(--panel); }
 .o-chip b { margin-left: 7px; font-weight: 600; }
@@ -328,7 +329,7 @@ footer.gutter { font-size: 12px; }
 </div></div>
 <main class="gutter" id="view"></main>
 <div class="toast" id="toast" hidden><div class="gutter" id="toast-body"></div></div>
-<footer class="gutter">Chief of Staff template 3.1 · Saved privately to your own Claude account · Press <kbd>/</kbd> to capture</footer>
+<footer class="gutter">Chief of Staff template 3.3 · Saved privately to your own Claude account · Press <kbd>/</kbd> to capture</footer>
 
 <script type="module">
 const PILES = [["decide", "Decide"], ["do", "Do"], ["delegate", "Delegate"], ["waiting", "Waiting"]];
@@ -561,7 +562,8 @@ function viewToday() {
 
   const dueToday = open().filter((i) => i.due && i.due <= today() && !i.pinned && i.pile !== "queue").sort(byDue);
   const rows = blocks.map((p) => ({ t: p.start, el: h("li", {}, h("div", { class: "line" }, h("span", { class: "text" }, h("span", { class: "time" }, `${p.start}–${p.end}`), p.label), h("span", { class: "chip" + (p === live ? " now" : "") }, p === live ? "Now" : "Protected"))) }));
-  if (blocks.length && !live) rows.push({ t: hm, el: h("li", { class: "nowline" }, `${hm}  NOW`) });
+  for (const e of dayEvents || []) rows.push({ t: e.start, el: h("li", {}, h("div", { class: "line" }, h("span", { class: "text" }, h("span", { class: "time" }, e.allDay ? "All day" : `${e.start}${e.end ? "–" + e.end : ""}`), e.title), h("span", { class: "chip" }, "Calendar"))) });
+  if (rows.length && !live) rows.push({ t: hm, el: h("li", { class: "nowline" }, `${hm}  NOW`) });
   rows.sort((a, b) => a.t.localeCompare(b.t));
   const day = panel("Your day", h("span", { class: "muted small" }, new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })),
     rows.length ? h("ul", { class: "list timeline" }, rows.map((x) => x.el)) : null,
@@ -673,7 +675,8 @@ const ADD_SOURCE_PROMPT = `I want to add a data source to my Chief of Staff app.
 4. Decide from each tool's description that it only reads before you touch it. Only then try it yourself with one small real call, so you know exactly what it needs and what it returns. Never call a tool that might write in order to test it.
 5. Then change only the one line in the file that starts with <script type="application/json" id="cos-sources">. Keep what is already in it and add:
    - to "tools": {"server": the connector's exact name, "tool": the exact tool name, "about": what it reads, in plain words}
-   - to "signals": up to two numbers worth watching every day, as {"label": two or three words, "server", "tool", "input": the exact arguments, "path": the dot path to a number in the result, or to a list followed by .length, and "cap": the most the call can return if it is a capped list}. A signal may only use a tool that is also in "tools".
+   - to "signals": up to two numbers worth watching every day, as {"label": two or three words, "server", "tool", "input": the exact arguments, "path": the dot path to a number in the result, or to a list followed by .length, and "cap": the most the call can return if it is a capped list}. A signal may only use a tool that is also in "tools". Inside "input", the text {today}, {tomorrow} and {in7days} is replaced with that date, written YYYY-MM-DD, every time the number is read.
+   - if the source is a calendar, also "day": the one tool that lists today's events, as {"server", "tool", "input": the arguments for today only, using {today} and {tomorrow}, "list": the dot path to the list of events in the result, and "title", "start", "end": the dot paths inside one event}. It must also be in "tools".
    No more than 12 tools and 6 signals in total. The line must stay valid JSON on one line, with every < written as \\u003c.
 6. Publish with everything that is switched on now, plus exactly the new tools from step 5 in the connector list, and no others.
 7. Tell me in plain words what the app can now see, then tell me to press "Refresh" under Your numbers and "Brief me" on the Today screen.
@@ -687,10 +690,12 @@ function readSources() {
     const s = JSON.parse($("cos-sources").textContent) || {}, ok = (v, n) => typeof v === "string" && v.length > 0 && v.length <= n;
     const tools = (Array.isArray(s.tools) ? s.tools : []).filter((t) => ok(t?.server, 120) && ok(t?.tool, 120) && readsOnly(t.tool)).slice(0, 12).map((t) => ({ server: t.server, tool: t.tool, about: str(t.about, 160) }));
     const listed = (g) => tools.some((t) => t.server === g.server && t.tool === g.tool);
-    return { tools,
+    const d = s.day, day = d && ok(d.server, 120) && ok(d.tool, 120) && ok(d.list, 120) && ok(d.title, 120) && ok(d.start, 120) && ok(d.end, 120) && listed(d)
+      ? { server: d.server, tool: d.tool, input: d.input && typeof d.input === "object" ? d.input : {}, list: d.list, title: d.title, start: d.start, end: d.end } : null;
+    return { tools, day,
       signals: (Array.isArray(s.signals) ? s.signals : []).filter((g) => ok(g?.label, 40) && ok(g?.server, 120) && ok(g?.tool, 120) && ok(g?.path, 200) && listed(g)).slice(0, 6)
         .map((g) => ({ label: g.label.slice(0, 24), server: g.server, tool: g.tool, input: g.input && typeof g.input === "object" ? g.input : {}, path: g.path, cap: Number(g.cap) > 0 ? Number(g.cap) : 0 })) };
-  } catch { return { tools: [], signals: [] }; }
+  } catch { return { tools: [], signals: [], day: null }; }
 }
 const sources = readSources();
 let sig = { busy: false, error: "", at: "" }, briefBusy = false, toolCache = null, autoSig = false;
@@ -706,6 +711,31 @@ const pluck = (obj, path) => {
   const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
   return typeof n === "number" && isFinite(n) ? n : null;
 };
+// Dates inside a source's arguments are written as {today}, {tomorrow} or {in7days} and filled in at the moment of the call.
+const dayOff = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d.getTime()); };
+const fillDates = (v) => typeof v === "string" ? v.replaceAll("{today}", today()).replaceAll("{tomorrow}", dayOff(1)).replaceAll("{in7days}", dayOff(7))
+  : Array.isArray(v) ? v.map(fillDates) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fillDates(x)])) : v;
+const dig = (o, path) => { let v = o; for (const k of String(path).split(".")) { if (v == null || typeof v !== "object") return null; v = v[k]; } return v ?? null; };
+// Today's calendar, if a calendar source is set. Kept in memory only; meeting titles are never saved with the list.
+let dayEvents = null;
+function readDay(payload) {
+  const d = sources.day, list = dig(payload, d.list), hm = (t) => `${pad(t.getHours())}:${pad(t.getMinutes())}`;
+  const val = (e, p) => { const v = dig(e, p); if (v != null) return v; const up = p.split(".").slice(0, -1).join("."); return dig(e, up ? up + ".date" : "date"); };
+  dayEvents = (Array.isArray(list) ? list : []).map((e) => {
+    const a = val(e, d.start), b = val(e, d.end), title = str(dig(e, d.title), 120) || "Busy";
+    if (typeof a !== "string" || e?.status === "cancelled") return null;
+    if (!a.includes("T")) return a <= today() && (typeof b !== "string" || b > today()) ? { title, allDay: true, start: "00:00", end: "" } : null;
+    const from = new Date(a), to = typeof b === "string" ? new Date(b) : null;
+    return isNaN(from) || dayKey(from.getTime()) !== today() ? null : { title, allDay: false, start: hm(from), end: to && !isNaN(to) ? (dayKey(to.getTime()) === today() ? hm(to) : "24:00") : "" };
+  }).filter(Boolean).sort((x, y) => x.start.localeCompare(y.start)).slice(0, 20);
+}
+// One plain sentence about the rest of today, for the Now screen.
+function dayLine() {
+  if (!dayEvents) return null;
+  const now = nowHM(), timed = dayEvents.filter((e) => !e.allDay), cur = timed.find((e) => e.start <= now && now < (e.end || e.start)), next = timed.find((e) => e.start > now);
+  return cur ? `Your calendar has you in "${cur.title}" until ${cur.end}.${next ? ` Then "${next.title}" at ${next.start}.` : ""}`
+    : next ? `You are free until ${next.start}, then "${next.title}".` : timed.length ? "No more meetings today." : "No meetings today.";
+}
 const compact = (n) => (n == null ? "–" : new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(n));
 const showSig = (g, v) => (v == null ? "–" : g.cap && v >= g.cap ? compact(g.cap) + "+" : compact(v));
 const sourceServers = () => [...new Set(sources.tools.map((x) => x.server))];
@@ -722,30 +752,31 @@ function applySignal(g, v) {
 }
 // The person pressed Refresh: read every number now. Claude may ask them to allow a source.
 async function refreshSignals() {
-  if (!mcp || sig.busy || !sources.signals.length || !profile) return;
+  if (!mcp || sig.busy || (!sources.signals.length && !sources.day) || !profile) return;
   sig = { ...sig, busy: true, error: "" }; rerender();
   await allowSources();
   const next = { ...(profile.signals || {}) };
   let failed = "", changed = false, worked = false;
   await Promise.all(sources.signals.map(async (g) => {
     try {
-      const r = await mcp.callTool(g.server, g.tool, g.input, { cache: { refresh: true, gcTime: 3600000 } }), v = pluck(r?.payload, g.path);
+      const r = await mcp.callTool(g.server, g.tool, fillDates(g.input), { cache: { refresh: true, gcTime: 3600000 } }), v = pluck(r?.payload, g.path);
       if (v == null) { failed = failed || `"${g.label}" came back in a form the app did not expect. Use the add-a-source prompt on the Manual screen and ask Claude to fix that number.`; return; }
       worked = true;
       const n = applySignal(g, v); if (n) { next[g.label] = n; changed = true; }
     } catch (e) { failed = failed || sourceHelp(g.server, e?.code); }
   }));
+  if (sources.day) { try { const r = await mcp.callTool(sources.day.server, sources.day.tool, fillDates(sources.day.input), { cache: { refresh: true, gcTime: 3600000 } }); readDay(r?.payload); worked = true; } catch (e) { failed = failed || sourceHelp(sources.day.server, e?.code); } }
   if (changed) await saveProfile({ signals: next });
   sig = { busy: false, error: failed, at: worked ? nowHM() : sig.at }; rerender();
 }
 // While the app is open, keep the numbers current in the background. A watch never asks the person anything:
 // if a source has not been allowed yet it simply stays quiet until they press Refresh.
 function watchSignals() {
-  if (autoSig || !online || !mcp || !profile || !sources.signals.length) return;
+  if (autoSig || !online || !mcp || !profile || (!sources.signals.length && !sources.day)) return;
   autoSig = true;
   for (const g of sources.signals) {
     try {
-      mcp.watchTool(g.server, g.tool, g.input, (ev) => {
+      mcp.watchTool(g.server, g.tool, fillDates(g.input), (ev) => {
         if (ev?.type !== "data" || !profile) return;
         const v = pluck(ev.result?.payload, g.path); if (v == null) return;
         const n = applySignal(g, v); sig = { ...sig, at: nowHM() };
@@ -753,6 +784,9 @@ function watchSignals() {
       }, { cache: { staleTime: 600000, gcTime: 3600000 }, refetchInterval: 900000 });
     } catch {}
   }
+  if (sources.day) try {
+    mcp.watchTool(sources.day.server, sources.day.tool, fillDates(sources.day.input), (ev) => { if (ev?.type === "data") { readDay(ev.result?.payload); rerender(); } }, { cache: { staleTime: 600000, gcTime: 3600000 }, refetchInterval: 900000 });
+  } catch {}
 }
 
 // Offer the listed read-only connector tools to Claude, so Ask and the brief can look things up themselves.
@@ -1097,7 +1131,7 @@ function orbitGraph(f) {
     nodes.push(n); edges.push({ a: prev, b: n, label: "", style: "path" }); prev = n;
   });
   sources.signals.map((s) => ({ s, rec: profile.signals?.[s.label] })).filter((x) => x.rec && x.rec.v != null).slice(0, 4).forEach(({ s, rec }, k) => {
-    const n = { key: "n:" + s.label, kind: "num", label: s.label, value: showSig(s, rec.v), moved: rec.prev != null && rec.prev !== rec.v, size: 13, ...rim(162 - k * 24) };
+    const n = { key: "n:" + s.label, kind: "num", label: s.label, value: showSig(s, rec.v), moved: rec.prev != null && rec.prev !== rec.v, size: 13, ...rim(164 - k * 19) };
     if (k === 0) nodes.push({ key: "cap:num", kind: "cap", label: "your numbers", x: n.x, y: n.y - 44, size: 0 });
     nodes.push(n);
   });
@@ -1147,6 +1181,7 @@ function movePanel(f) {
   return h("section", { class: "o-move" }, h("div", { class: "o-kicker" }, chase ? "Your next move: chase this" : "Your next move"), h("p", { class: "o-title" }, f.text),
     h("div", { class: "row" }, pileChip(f.pile), areaChip(f.areaId), dueChip(f.due), f.who ? h("span", { class: "chip" }, f.who) : null),
     h("p", { class: "muted small" }, whyThis(f)),
+    dayLine() ? h("p", { class: "small o-day" }, dayLine()) : null,
     h("div", { class: "row" }, h("button", { class: "primary", onclick: () => { orbitFocus = null; orbitSel = null; finish(f); } }, "Done"),
       h("button", { onclick: () => { orbitSkip.add(f.id); orbitFocus = null; orbitSel = null; rerender(true); } }, "Not today"),
       orbitFocus ? h("button", { onclick: () => focusOn(null) }, "Back to top pick") : null),
@@ -1477,6 +1512,7 @@ async function copy(text, btn) {
 function context() {
   return JSON.stringify({ today: today(), longTermAims: (profile.aims || []).map((a) => ({ name: a.name, by: a.by || undefined })), areas: profile.areas.map((a) => ({ id: a.id, name: a.name, rules: a.rules || undefined })),
     protectedTime: profile.protected, items: open().slice(0, 300).map((i) => ({ id: i.id, text: i.text, fromEmail: i.fromEmail || undefined, pile: i.pile, area: area(i.areaId)?.name, due: i.due || undefined, who: i.who || undefined, servesAim: (profile.aims || []).find((a) => a.id === i.aimId)?.name, pickedForToday: i.pinned || undefined })),
+    meetingsToday: dayEvents ? dayEvents.map((e) => ({ title: e.title, start: e.allDay ? "all day" : e.start, end: e.end || undefined })) : undefined,
     linkedThings: pairs().slice(0, 40).map((x) => ({ a: x.ia.text, b: x.ib.text, link: x.kind === "first" ? "a has to happen before b" : x.kind === "clash" ? "a and b clash" : "a and b can be done together", why: x.why || undefined })),
     promises: commits.filter((c) => !c.done).slice(0, 200).map((c) => ({ direction: c.dir === "theirs" ? "owed to me" : "I owe", who: c.who, what: c.what, due: c.due || undefined })) });
 }
@@ -1591,7 +1627,7 @@ document.addEventListener("keydown", (e) => {
 const tick = () => { $("clock").textContent = new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) + " " + nowHM(); };
 tick();
 let shownDay = today();
-setInterval(() => { tick(); if (!profile) return; if (shownDay !== today()) { shownDay = today(); rerender(); } else if (route() === "today") rerender(); }, 60000);
+setInterval(() => { tick(); if (!profile) return; if (shownDay !== today()) { shownDay = today(); if (dayEvents && mcp && sources.day) mcp.callTool(sources.day.server, sources.day.tool, fillDates(sources.day.input)).then((r) => { readDay(r?.payload); rerender(); }).catch(() => { dayEvents = null; rerender(); }); rerender(); } else if (route() === "today") rerender(); }, 60000);
 $("capture").addEventListener("submit", (e) => {
   e.preventDefault();
   const text = $("capture-text").value.trim(); if (!text || !itemsRef) return;

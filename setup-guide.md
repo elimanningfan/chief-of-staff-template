@@ -71,6 +71,8 @@ The app gets more useful with every source it can read. A source is any tool you
 3. Paste it into the Claude chat where you built the app, and type the name of the tool on the last line.
 4. Claude wires it in and tells you what the app can now see. New numbers appear in the strip at the top, and your brief starts using the new source.
 
+If you add a calendar, the app also shows today's meetings in **Your day** on the Today screen, and the Now screen tells you how long you are free before the next one.
+
 The app only ever reads from a source. It never sends, posts or changes anything there.
 
 ## 9. Use the Now screen
