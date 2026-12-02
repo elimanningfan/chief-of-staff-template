@@ -1,36 +1,37 @@
 <title>Chief of Staff</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
 <!-- PERSONAL SETUP: the only part of this file that changes per person. Colors are c1 blue, c2 purple, c3 teal, c4 amber, c5 rose, c6 green, c7 slate, c8 orange. Times are 24-hour "HH:MM". days is "all" or "weekdays". -->
 <script type="application/json" id="cos-setup">{"name":"","areas":[],"manual":"","protected":[]}</script>
 <!-- SOURCES: the read-only connector tools this app may use, and the numbers worth watching. Changed only by the add-a-source prompt. -->
 <script type="application/json" id="cos-sources">{"tools":[{"server":"Gmail","tool":"search_threads","about":"Searches your email"}],"signals":[{"label":"Unread email","server":"Gmail","tool":"search_threads","input":{"query":"in:inbox is:unread newer_than:7d -category:promotions -category:social","pageSize":50,"view":"THREAD_VIEW_IDS_ONLY"},"path":"threads.length","cap":50}]}</script>
 <style>
-/* Layout: a command desk. A fixed strip of live numbers on top, then panels in a two-column grid that stacks when narrow. Numbers and labels in mono, sentences in sans. Dark first; light follows the viewer's theme. */
+/* Look: Orbit. Deep violet ground with a soft glow, coral for the one thing to act on, rounded panels and pill controls. Headings and numbers in Syne, sentences in Manrope. Layout: a strip of live numbers on top, then panels in a grid that stacks when narrow. Dark first; light follows the viewer's theme. */
 :root {
-  --bg: #0b0e13; --panel: #121720; --soft: #1a212d; --line: #263142; --fg: #e6ebf2; --muted: #8f9bb0;
-  --accent: #ffb224; --accent-fg: #1a1200;
-  --ok: #3ddc97; --warn: #ff9a3d; --bad: #ff5d6c;
-  --decide: #b58cff; --do: #5aa9ff; --delegate: #36d6c3; --waiting: #e8c15a;
-  --c1: #5aa9ff; --c2: #b58cff; --c3: #36d6c3; --c4: #e8c15a; --c5: #ff8fb3; --c6: #3ddc97; --c7: #a3aebd; --c8: #ff9a3d;
+  --bg: #120b1e; --glow: #2a1850; --panel: #1c1230; --soft: #271a44; --line: #3a2a5c; --fg: #f3edff; --muted: #a796c9;
+  --accent: #ff7a66; --accent-fg: #2a0a05;
+  --ok: #6ff2c6; --warn: #ffd166; --bad: #ff6384;
+  --decide: #b58cff; --do: #7fb2ff; --delegate: #5fe0d0; --waiting: #ffd166;
+  --c1: #7fb2ff; --c2: #b58cff; --c3: #5fe0d0; --c4: #ffd166; --c5: #ff9bc2; --c6: #6ff2c6; --c7: #b3a8cc; --c8: #ff9a5c;
   --surface: var(--panel);
-  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Syne", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --mono: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
-  --bg: #e9edf2; --panel: #ffffff; --soft: #eef1f5; --line: #c9d1dc; --fg: #131a24; --muted: #556070;
-  --accent: #9a5a00; --accent-fg: #ffffff;
-  --ok: #17794a; --warn: #a85400; --bad: #b3262e;
+  --bg: #f1ecfa; --glow: #e0d3f7; --panel: #ffffff; --soft: #eee7f9; --line: #d3c7e8; --fg: #1d1233; --muted: #62557f;
+  --accent: #c2402b; --accent-fg: #ffffff;
+  --ok: #0f7a58; --warn: #8a6100; --bad: #b3263f;
   --decide: #6d3bb0; --do: #1f5fbf; --delegate: #0b7a70; --waiting: #8a6400;
-  --c1: #1f5fbf; --c2: #6d3bb0; --c3: #0b7a70; --c4: #8a6400; --c5: #b03060; --c6: #17794a; --c7: #55606f; --c8: #b5501a;
+  --c1: #1f5fbf; --c2: #6d3bb0; --c3: #0b7a70; --c4: #8a6400; --c5: #b03060; --c6: #17794a; --c7: #5d5672; --c8: #b5501a;
   color-scheme: light } }
 :root[data-theme="light"] {
-  --bg: #e9edf2; --panel: #ffffff; --soft: #eef1f5; --line: #c9d1dc; --fg: #131a24; --muted: #556070;
-  --accent: #9a5a00; --accent-fg: #ffffff;
-  --ok: #17794a; --warn: #a85400; --bad: #b3262e;
+  --bg: #f1ecfa; --glow: #e0d3f7; --panel: #ffffff; --soft: #eee7f9; --line: #d3c7e8; --fg: #1d1233; --muted: #62557f;
+  --accent: #c2402b; --accent-fg: #ffffff;
+  --ok: #0f7a58; --warn: #8a6100; --bad: #b3263f;
   --decide: #6d3bb0; --do: #1f5fbf; --delegate: #0b7a70; --waiting: #8a6400;
-  --c1: #1f5fbf; --c2: #6d3bb0; --c3: #0b7a70; --c4: #8a6400; --c5: #b03060; --c6: #17794a; --c7: #55606f; --c8: #b5501a;
+  --c1: #1f5fbf; --c2: #6d3bb0; --c3: #0b7a70; --c4: #8a6400; --c5: #b03060; --c6: #17794a; --c7: #5d5672; --c8: #b5501a;
   color-scheme: light }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
@@ -245,6 +246,48 @@ footer.gutter { color: var(--muted); font-family: var(--mono); font-size: 11px; 
 .o-chip b { margin-left: 7px; font-weight: 600; }
 .o-chip.hold { border-color: var(--warn); color: var(--fg); }
 .o-chip.hold b { color: var(--warn); }
+/* Orbit look: shapes and type. Everything above sets layout; this block sets the feel. */
+body { background: radial-gradient(900px 720px at 50% 260px, var(--glow), var(--bg) 72%) fixed, var(--bg); }
+.top { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+h1, h2, h3, nav a, .tick-l, .reading-word, .board thead th, .pilebtn .pname, .day-top, details.edit > summary, .timeline li.nowline { text-transform: none; letter-spacing: 0; }
+h1 { font-family: var(--display); font-size: 19px; font-weight: 700; color: var(--fg); }
+h2 { font-family: var(--display); font-size: 15px; font-weight: 600; }
+h3 { font-family: var(--display); font-size: 13.5px; font-weight: 600; }
+section { border-radius: 18px; padding: 16px 18px 18px; background: color-mix(in srgb, var(--panel) 80%, transparent); }
+input, select, button { border-radius: 999px; padding: 8px 15px; }
+textarea, .answer, .empty, .banner, .o-idea, .day, .pilebtn { border-radius: 14px; }
+button.sm, select.sm, input.sm { padding: 4px 12px; }
+button.primary, .o-seg button, nav a, .pilebtn .pname { font-family: var(--display); }
+button.linkish { border-radius: 0; }
+input[type="checkbox"] { border-radius: 4px; }
+.banner { border-left-width: 1px; border-color: var(--warn); } .banner.bad { border-color: var(--bad); }
+.toast .banner { border-color: var(--fg); border-left-width: 1px; background: var(--panel); }
+.ticker { border-radius: 16px; }
+.tick { padding: 9px 13px 8px; }
+.tick-n, .bignum, .signum, .day-n, .board .num, .hbar-n, nav a .n { font-family: var(--body); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tick-n { font-size: 24px; }
+.tick-l { font-size: 12px; font-weight: 500; }
+nav a { font-size: 14px; font-weight: 600; border-radius: 999px; padding: 6px 14px; }
+nav a[aria-current="page"] { color: var(--fg); background: var(--soft); }
+.prompt { display: none; }
+.chip { border-radius: 999px; padding: 2px 9px; font-size: 11.5px; font-weight: 500; }
+.chip .sw, th .sw { border-radius: 50%; }
+.reading { border-left-width: 1px; border-color: var(--tone); }
+.reading-word { font-family: var(--display); font-size: 30px; font-weight: 700; }
+.board thead th, .day-top { font-size: 12px; font-weight: 600; }
+.pilebtn .key, ol.steps .check, kbd { border-radius: 7px; }
+.pilebtn .pname { font-size: 15px; }
+.area-detail { border-top-width: 1px; border-color: var(--k); }
+.hbar-track, .hbar-fill { border-radius: 999px; }
+.barfill { border-radius: 6px 6px 2px 2px; }
+.brief-head { font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 1.3; }
+.focus-text { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.25; }
+.o-kicker { font-family: var(--display); font-size: 14.5px; font-weight: 600; }
+.o-title { font-family: var(--display); font-size: 32px; font-weight: 700; line-height: 1.08; }
+.o-k { font-size: 12px; }
+.orb text.strong, .orb text.slice { font-family: var(--display); }
+.orb .ring, .orb ellipse { stroke: var(--line); }
+footer.gutter { font-size: 12px; }
 </style>
 
 <div class="top"><div class="gutter">
@@ -265,7 +308,7 @@ footer.gutter { color: var(--muted); font-family: var(--mono); font-size: 11px; 
 </div></div>
 <main class="gutter" id="view"></main>
 <div class="toast" id="toast" hidden><div class="gutter" id="toast-body"></div></div>
-<footer class="gutter">Chief of Staff template 2.6 · Saved privately to your own Claude account · Press <kbd>/</kbd> to capture</footer>
+<footer class="gutter">Chief of Staff template 2.7 · Saved privately to your own Claude account · Press <kbd>/</kbd> to capture</footer>
 
 <script type="module">
 const PILES = [["decide", "Decide"], ["do", "Do"], ["delegate", "Delegate"], ["waiting", "Waiting"]];
@@ -1441,8 +1484,8 @@ $("capture").addEventListener("submit", (e) => {
 function drawIcon() {
   const c = document.createElement("canvas"); c.width = c.height = 256;
   const g = c.getContext("2d");
-  g.fillStyle = "#2446a6"; g.beginPath(); g.roundRect(16, 16, 224, 224, 52); g.fill();
-  g.strokeStyle = "#ffffff"; g.lineWidth = 20; g.lineCap = "round";
+  g.fillStyle = "#2a1850"; g.beginPath(); g.roundRect(16, 16, 224, 224, 52); g.fill();
+  g.strokeStyle = "#ff7a66"; g.lineWidth = 20; g.lineCap = "round";
   for (const [y, w] of [[92, 112], [128, 84], [164, 56]]) { g.beginPath(); g.moveTo(72, y); g.lineTo(72 + w, y); g.stroke(); }
   return c.toDataURL("image/png");
 }
